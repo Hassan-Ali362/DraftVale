@@ -1,0 +1,82 @@
+import "server-only";
+
+import type { SupabaseClient, User } from "@supabase/supabase-js";
+import { z } from "zod";
+import { createClient } from "@/lib/supabase/server";
+import { getUser } from "@/lib/documents/data";
+import { uuidSchema } from "@/lib/documents/schema";
+
+export class HttpError extends Error {
+  constructor(
+    public status: number,
+    message: string,
+    public extra?: Record<string, unknown>,
+  ) {
+    super(message);
+  }
+}
+
+export const notFound = () => new HttpError(404, "Document not found");
+export const forbidden = (message = "You don't have permission to do that") => new HttpError(403, message);
+
+type Ctx = { supabase: SupabaseClient; user: User };
+
+/**
+ * Wraps a handler with: session verification (against Supabase Auth, not just
+ * the cookie), uniform JSON errors, and no-store caching.
+ */
+export function withAuth<A extends unknown[]>(handler: (ctx: Ctx, ...args: A) => Promise<Response>) {
+  return async (...args: A): Promise<Response> => {
+    try {
+      const supabase = await createClient();
+      const user = await getUser(supabase);
+      if (!user) throw new HttpError(401, "Please sign in to continue");
+      const res = await handler({ supabase, user }, ...args);
+      res.headers.set("Cache-Control", "no-store");
+      return res;
+    } catch (err) {
+      return errorResponse(err);
+    }
+  };
+}
+
+export function errorResponse(err: unknown): Response {
+  if (err instanceof HttpError) {
+    return Response.json({ error: err.message, ...err.extra }, { status: err.status, headers: { "Cache-Control": "no-store" } });
+  }
+  if (err instanceof z.ZodError) {
+    return Response.json(
+      { error: err.issues[0]?.message ?? "Invalid request" },
+      { status: 400, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+  // Postgres privilege / RLS violation surfaced by PostgREST.
+  const code = (err as { code?: string } | null)?.code;
+  if (code === "42501") {
+    return Response.json({ error: "You don't have permission to do that" }, { status: 403 });
+  }
+  console.error("[api] unexpected error", err);
+  return Response.json({ error: "Something went wrong. Please try again." }, { status: 500 });
+}
+
+export async function readJson<T>(request: Request, schema: z.ZodType<T>): Promise<T> {
+  const length = Number(request.headers.get("content-length") ?? 0);
+  if (length > 2_000_000) throw new HttpError(413, "Request is too large");
+  // Requiring JSON forces a CORS preflight for cross-site callers (CSRF defence in depth).
+  if (!request.headers.get("content-type")?.includes("application/json")) {
+    throw new HttpError(415, "Content-Type must be application/json");
+  }
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    throw new HttpError(400, "Request body must be JSON");
+  }
+  return schema.parse(body);
+}
+
+export function parseId(value: string): string {
+  const parsed = uuidSchema.safeParse(value);
+  if (!parsed.success) throw notFound();
+  return parsed.data;
+}

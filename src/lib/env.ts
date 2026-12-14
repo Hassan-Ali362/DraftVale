@@ -1,0 +1,18 @@
+/**
+ * Public Supabase configuration. Both values are safe to ship to the browser:
+ * the publishable/anon key only grants what Row Level Security allows.
+ * Supports the legacy "anon" key name and the newer "publishable" key name.
+ */
+export function getSupabaseConfig() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key =
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ??
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+
+  if (!url || !key) {
+    throw new Error(
+      "Missing Supabase configuration. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY (see .env.example).",
+    );
+  }
+  return { url, key };
+}

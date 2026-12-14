@@ -1,0 +1,131 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { FileUp, Loader2, Upload } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { cn } from "@/lib/utils";
+import { ACCEPT_ATTRIBUTE, readImportFile } from "@/lib/import/file";
+import { useCreateDocument } from "./use-create-document";
+
+export function ImportDropzone({ compact = false, onDone }: { compact?: boolean; onDone?: () => void }) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [dragging, setDragging] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [busyName, setBusyName] = useState<string | null>(null);
+  const { create } = useCreateDocument();
+
+  async function handleFile(file: File | undefined) {
+    if (!file || busyName) return;
+    setError(null);
+    setBusyName(file.name);
+    const result = await readImportFile(file);
+    if (!result.ok) {
+      setError(result.error);
+      setBusyName(null);
+      return;
+    }
+    const id = await create({ title: result.title, content: result.content });
+    if (id) {
+      toast.success(`Imported “${file.name}”`);
+      onDone?.();
+    } else {
+      setBusyName(null);
+    }
+  }
+
+  return (
+    <div>
+      <div
+        role="button"
+        tabIndex={0}
+        aria-label="Import a .txt or .md file. Drop a file here or press Enter to choose one."
+        aria-busy={Boolean(busyName)}
+        onClick={() => inputRef.current?.click()}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            inputRef.current?.click();
+          }
+        }}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDragging(true);
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDragging(false);
+          if (e.dataTransfer.files.length > 1) {
+            setError("Drop one file at a time.");
+            return;
+          }
+          void handleFile(e.dataTransfer.files[0]);
+        }}
+        className={cn(
+          "group flex flex-col items-center justify-center rounded-lg border border-dashed bg-card text-center transition-colors",
+          compact ? "px-6 py-8" : "px-6 py-12",
+          dragging ? "border-primary bg-accent" : "border-input hover:border-ring/60 hover:bg-muted/40",
+        )}
+      >
+        <span className="mb-3 flex size-10 items-center justify-center rounded-full bg-accent text-accent-foreground">
+          {busyName ? <Loader2 className="size-5 animate-spin" /> : <FileUp className="size-5" />}
+        </span>
+        <p className="text-sm font-medium">
+          {busyName ? `Importing ${busyName}…` : dragging ? "Drop to import" : "Drop a file here, or click to browse"}
+        </p>
+        <p className="mt-1 text-xs text-muted-foreground">Markdown (.md) or plain text (.txt), up to 1 MB</p>
+        <input
+          ref={inputRef}
+          type="file"
+          accept={ACCEPT_ATTRIBUTE}
+          className="sr-only"
+          tabIndex={-1}
+          onChange={(e) => {
+            void handleFile(e.target.files?.[0]);
+            e.target.value = "";
+          }}
+        />
+      </div>
+      <p role="alert" className="mt-2 min-h-5 text-xs text-destructive">
+        {error}
+      </p>
+    </div>
+  );
+}
+
+export function ImportDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Import a document</DialogTitle>
+          <DialogDescription>
+            Headings, lists, bold and italic from Markdown become editable formatting.
+          </DialogDescription>
+        </DialogHeader>
+        <ImportDropzone compact onDone={() => onOpenChange(false)} />
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export function ImportButton({ className }: { className?: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button variant="outline" className={className} onClick={() => setOpen(true)}>
+        <Upload />
+        Import
+      </Button>
+      <ImportDialog open={open} onOpenChange={setOpen} />
+    </>
+  );
+}
