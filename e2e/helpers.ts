@@ -40,3 +40,11 @@ export async function signIn(page: Page, user: { email: string; password: string
 export async function waitForSaved(page: Page) {
   await expect(page.getByRole("status").filter({ hasText: /Saved/ })).toBeVisible();
 }
+
+/** Removes throwaway accounts left behind by an interrupted earlier run. */
+export async function sweepStaleTestUsers() {
+  const { data } = await admin.auth.admin.listUsers({ perPage: 1000 });
+  for (const u of data?.users ?? []) {
+    if (/^e2e-[a-z]+-[0-9a-f]{8}@example\.com$/.test(u.email ?? "")) await admin.auth.admin.deleteUser(u.id);
+  }
+}

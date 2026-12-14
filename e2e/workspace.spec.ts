@@ -1,6 +1,6 @@
 import { test, expect, type Browser } from "@playwright/test";
 import path from "node:path";
-import { createTestUser, deleteTestUser, signIn, waitForSaved, type TestUser } from "./helpers";
+import { createTestUser, deleteTestUser, signIn, sweepStaleTestUsers, waitForSaved, type TestUser } from "./helpers";
 
 const shots = (name: string) => path.join("docs", "screenshots", `${name}.png`);
 
@@ -8,6 +8,7 @@ let owner: TestUser;
 let collaborator: TestUser;
 
 test.beforeAll(async () => {
+  await sweepStaleTestUsers();
   owner = await createTestUser("Owner");
   collaborator = await createTestUser("Collab");
 });
