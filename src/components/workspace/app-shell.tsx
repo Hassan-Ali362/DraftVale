@@ -37,25 +37,25 @@ function SidebarContent({ user, onNavigate }: { user: CurrentUser; onNavigate?: 
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex h-14 items-center px-4">
-        <Link href="/documents" onClick={onNavigate} className="rounded-md" aria-label="Ajaia Workspace home">
+      <div className="flex h-16 items-center px-5">
+        <Link href="/documents" onClick={onNavigate} className="rounded-md" aria-label="DraftVale home">
           <Logo />
         </Link>
       </div>
 
-      <div className="space-y-1 px-3 pt-2">
-        <Button className="w-full justify-start" onClick={() => create()} disabled={creating}>
+      <div className="space-y-1.5 px-3 pt-1">
+        <Button className="h-10 w-full justify-start" onClick={() => create()} disabled={creating}>
           {creating ? <Loader2 className="animate-spin" /> : <Plus />}
           New document
         </Button>
-        <Button variant="ghost" className="w-full justify-start text-muted-foreground" onClick={() => setImportOpen(true)}>
+        <Button variant="ghost" className="h-9 w-full justify-start text-ink-2" onClick={() => setImportOpen(true)}>
           <Upload />
           Import file
         </Button>
       </div>
 
-      <nav aria-label="Documents" className="mt-5 px-3">
-        <p className="px-2.5 pb-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground/80">Library</p>
+      <nav aria-label="Documents" className="mt-6 px-3">
+        <p className="px-2.5 pb-2 text-xs font-medium text-ink-3">Library</p>
         <ul className="space-y-0.5">
           {NAV.map(({ view, label, icon: Icon }) => {
             const isActive = active === view;
@@ -66,10 +66,10 @@ function SidebarContent({ user, onNavigate }: { user: CurrentUser; onNavigate?: 
                   onClick={onNavigate}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "flex h-8 items-center gap-2.5 rounded-md px-2.5 text-sm transition-colors",
+                    "flex h-9 items-center gap-2.5 rounded-[var(--radius-input)] px-2.5 text-sm transition-[background-color,color,box-shadow] duration-[var(--dur-micro)]",
                     isActive
-                      ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground"
-                      : "text-muted-foreground hover:bg-sidebar-accent/60 hover:text-foreground",
+                      ? "stock-flat font-medium text-ink"
+                      : "text-ink-2 hover:bg-paper-2/70 hover:text-ink",
                   )}
                 >
                   <Icon className="size-4" />
@@ -81,14 +81,14 @@ function SidebarContent({ user, onNavigate }: { user: CurrentUser; onNavigate?: 
         </ul>
       </nav>
 
-      <div className="mt-auto border-t p-3">
+      <div className="mt-auto border-t border-rule p-3">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button className="flex w-full items-center gap-2.5 rounded-md p-1.5 text-left hover:bg-sidebar-accent/70">
+            <button className="flex w-full items-center gap-2.5 rounded-[var(--radius-input)] p-2 text-left transition-colors duration-[var(--dur-micro)] hover:bg-paper-2/70">
               <PersonAvatar person={user} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-medium">{personName(user)}</span>
-                <span className="block truncate text-xs text-muted-foreground">{user.email}</span>
+                <span className="block truncate text-xs text-ink-3">{user.email}</span>
               </span>
             </button>
           </DropdownMenuTrigger>
@@ -124,7 +124,7 @@ export function AppShell({ user, children }: { user: CurrentUser; children: Reac
 
   return (
     <div className="flex min-h-dvh">
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 border-r bg-sidebar lg:block">
+      <aside className="desk sticky top-0 hidden h-dvh w-64 shrink-0 border-r border-rule lg:block">
         <SidebarContent user={user} />
       </aside>
 
@@ -132,7 +132,7 @@ export function AppShell({ user, children }: { user: CurrentUser; children: Reac
         {open && (
           <>
             <motion.div
-              className="fixed inset-0 z-40 bg-foreground/20 lg:hidden"
+              className="fixed inset-0 z-40 bg-[oklch(var(--deep)/0.25)] lg:hidden"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -142,7 +142,7 @@ export function AppShell({ user, children }: { user: CurrentUser; children: Reac
               role="dialog"
               aria-modal="true"
               aria-label="Navigation"
-              className="fixed inset-y-0 left-0 z-50 w-72 border-r bg-sidebar shadow-[var(--shadow-pop)] lg:hidden"
+              className="desk fixed inset-y-0 left-0 z-50 w-72 border-r border-rule shadow-[var(--cast-stock-lift)] lg:hidden"
               initial={reduce ? { opacity: 0 } : { x: "-100%" }}
               animate={reduce ? { opacity: 1 } : { x: 0 }}
               exit={reduce ? { opacity: 0 } : { x: "-100%" }}
@@ -165,7 +165,7 @@ export function AppShell({ user, children }: { user: CurrentUser; children: Reac
       </AnimatePresence>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b bg-background/90 px-4 backdrop-blur lg:hidden">
+        <header className="desk sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-rule px-4 lg:hidden">
           <Button variant="ghost" size="icon" onClick={() => setOpen(true)} aria-label="Open navigation">
             <Menu />
           </Button>

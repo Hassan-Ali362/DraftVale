@@ -70,18 +70,18 @@ export function ImportDropzone({ compact = false, onDone }: { compact?: boolean;
           void handleFile(e.dataTransfer.files[0]);
         }}
         className={cn(
-          "group flex flex-col items-center justify-center rounded-lg border border-dashed bg-card text-center transition-colors",
-          compact ? "px-6 py-8" : "px-6 py-12",
-          dragging ? "border-primary bg-accent" : "border-input hover:border-ring/60 hover:bg-muted/40",
+          "groove group flex flex-col items-center justify-center rounded-[var(--radius-card)] border border-dashed text-center transition-[border-color,background-color] duration-[var(--dur-short)]",
+          compact ? "px-6 py-9" : "px-6 py-12",
+          dragging ? "border-ink bg-paper-3" : "border-rule-2 hover:border-ink-3",
         )}
       >
-        <span className="mb-3 flex size-10 items-center justify-center rounded-full bg-accent text-accent-foreground">
+        <span className="stock-flat mb-3 flex size-10 items-center justify-center rounded-full text-ink-2">
           {busyName ? <Loader2 className="size-5 animate-spin" /> : <FileUp className="size-5" />}
         </span>
-        <p className="text-sm font-medium">
+        <p className="text-sm font-medium text-ink">
           {busyName ? `Importing ${busyName}…` : dragging ? "Drop to import" : "Drop a file here, or click to browse"}
         </p>
-        <p className="mt-1 text-xs text-muted-foreground">Markdown (.md) or plain text (.txt), up to 1 MB</p>
+        <p className="mt-1 text-xs text-ink-3">Markdown (.md) or plain text (.txt), up to 1 MB</p>
         <input
           ref={inputRef}
           type="file"
@@ -94,7 +94,7 @@ export function ImportDropzone({ compact = false, onDone }: { compact?: boolean;
           }}
         />
       </div>
-      <p role="alert" className="mt-2 min-h-5 text-xs text-destructive">
+      <p role="alert" className="mt-2 text-xs text-error empty:mt-0">
         {error}
       </p>
     </div>

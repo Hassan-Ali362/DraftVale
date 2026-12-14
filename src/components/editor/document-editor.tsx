@@ -88,7 +88,7 @@ export function DocumentEditor({ doc }: { doc: DocumentDetail }) {
     ],
     editorProps: {
       attributes: {
-        class: "ajaia-prose min-h-[50vh] pb-[30vh]",
+        class: "dv-prose min-h-[56vh] pb-24",
         "aria-label": "Document content",
         "aria-multiline": "true",
         role: "textbox",
@@ -186,8 +186,8 @@ export function DocumentEditor({ doc }: { doc: DocumentDetail }) {
   const shared = doc.role !== "owner";
 
   return (
-    <div className="flex min-h-dvh flex-col bg-card">
-      <header className="sticky top-0 z-30 border-b bg-card/90 backdrop-blur supports-[backdrop-filter]:bg-card/80">
+    <div className="desk flex min-h-dvh flex-col">
+      <header className="sticky top-0 z-30 border-b border-rule bg-paper">
         <div className="flex h-14 items-center gap-2 px-3 sm:gap-3 sm:px-4">
           <Tooltip>
             <TooltipTrigger asChild>
@@ -217,19 +217,22 @@ export function DocumentEditor({ doc }: { doc: DocumentDetail }) {
                 maxLength={MAX_TITLE_LENGTH}
                 aria-label="Document title"
                 placeholder="Untitled"
-                className="w-full truncate rounded-md bg-transparent px-1.5 py-1 text-[0.95rem] font-medium outline-none hover:bg-muted/60 focus:bg-muted/60 focus-visible:outline-none"
+                className="w-full truncate rounded-[var(--radius-input)] bg-transparent px-2 py-1.5 text-[0.975rem] font-medium text-ink transition-[background-color,box-shadow] duration-[var(--dur-micro)] outline-none hover:bg-paper-2 focus:bg-cotton focus:shadow-[var(--press-groove)] focus-visible:outline-none"
               />
             ) : (
-              <h1 className="truncate px-1.5 text-[0.95rem] font-medium">{title}</h1>
+              <h1 className="max-w-none truncate px-2 text-[0.975rem] font-medium tracking-normal text-ink">{title}</h1>
             )}
           </div>
 
           {can.canEdit && <SaveIndicator status={status} onRetry={() => void saver.flush()} />}
 
           {shared && (
-            <span className="hidden items-center gap-2 rounded-full border px-2.5 py-1 text-xs text-muted-foreground md:flex">
+            <span className="hidden items-center gap-2 text-xs text-ink-2 md:flex">
               <PersonAvatar person={doc.owner} size="sm" />
-              {personName(doc.owner)}&apos;s document · {roleLabel(doc.role)}
+              <span>Owned by {personName(doc.owner)}</span>
+              <span className="inline-flex h-5 items-center rounded-[4px] border border-rule-2 px-1.5 text-[11px] font-medium text-ink-2">
+                {roleLabel(doc.role)}
+              </span>
             </span>
           )}
 
@@ -271,10 +274,10 @@ export function DocumentEditor({ doc }: { doc: DocumentDetail }) {
             initial={reduce ? false : { opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            className="border-b border-destructive/20 bg-destructive/5"
+            className="border-b border-error/25 bg-paper-2"
           >
             <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-3 px-4 py-2.5 text-sm">
-              <span className="flex-1 text-destructive">
+              <span className="flex-1 text-error">
                 {problem} Your latest edits were not saved; copy anything you need before reloading.
               </span>
               <Button size="sm" variant="outline" onClick={() => window.location.reload()}>
@@ -286,31 +289,34 @@ export function DocumentEditor({ doc }: { doc: DocumentDetail }) {
         )}
       </AnimatePresence>
 
-      <div className="sticky top-14 z-20 flex justify-center px-3 pt-3 pb-1">
+      <div className="sticky top-14 z-20 flex justify-center px-3 pt-4 pb-2">
         {can.canEdit && status !== "conflict" ? (
           editor ? (
             <EditorToolbar editor={editor} />
           ) : (
-            <div className="h-[42px] w-full max-w-[34rem] rounded-lg border bg-card" />
+            <div className="stock-flat h-11 w-full max-w-[36rem] rounded-[var(--radius-card)]" />
           )
         ) : (
-          <p className="flex items-center gap-2 rounded-full border bg-muted/60 px-3 py-1.5 text-xs text-muted-foreground">
+          <p className="stock-flat flex items-center gap-2 rounded-[var(--radius-card)] px-3.5 py-2 text-xs text-ink-2">
             <Eye className="size-3.5" />
-            {status === "conflict" ? "Editing paused" : `View only — ${personName(doc.owner)} gave you read access`}
+            {status === "conflict" ? "Editing paused" : `View only. ${personName(doc.owner)} gave you read access.`}
           </p>
         )}
       </div>
 
-      <main className="mx-auto w-full max-w-[44rem] flex-1 px-5 pt-10 sm:px-8 sm:pt-14">
-        {editor ? (
-          <EditorContent editor={editor} />
-        ) : (
-          <div className="space-y-3" aria-hidden="true">
-            <div className="h-4 w-3/4 animate-pulse rounded bg-muted" />
-            <div className="h-4 w-full animate-pulse rounded bg-muted" />
-            <div className="h-4 w-5/6 animate-pulse rounded bg-muted" />
-          </div>
-        )}
+      <main className="flex-1 px-0 pt-3 pb-16 sm:px-6 sm:pt-6">
+        {/* The signature: the document is a cotton sheet lying on the desk. */}
+        <article className="stock sheet-enter mx-auto min-h-[calc(100dvh-10rem)] w-full max-w-[50rem] px-6 pt-10 pb-6 sm:rounded-[var(--radius-stock)] sm:px-16 sm:pt-16 lg:px-20">
+          {editor ? (
+            <EditorContent editor={editor} />
+          ) : (
+            <div className="space-y-3" aria-hidden="true">
+              <div className="h-7 w-2/3 animate-pulse rounded bg-paper-2" />
+              <div className="h-4 w-full animate-pulse rounded bg-paper-2" />
+              <div className="h-4 w-5/6 animate-pulse rounded bg-paper-2" />
+            </div>
+          )}
+        </article>
       </main>
 
       <Dialog open={confirmLeave} onOpenChange={setConfirmLeave}>

@@ -35,7 +35,7 @@ async function ensureUser({ email, name }) {
 const [ownerId, collabId] = [await ensureUser(accounts[0]), await ensureUser(accounts[1])];
 const owner = await signedIn(accounts[0].email, password);
 
-const { data: existing } = await owner.from("documents").select("id").eq("title", "Welcome to Ajaia Workspace");
+const { data: existing } = await owner.from("documents").select("id").eq("title", "Welcome to DraftVale");
 if (!existing?.length) {
   const t = (text, marks) => ({ type: "text", text, ...(marks ? { marks: marks.map((type) => ({ type })) } : {}) });
   const p = (...content) => ({ type: "paragraph", content });
@@ -43,7 +43,7 @@ if (!existing?.length) {
   const content = {
     type: "doc",
     content: [
-      { type: "heading", attrs: { level: 1 }, content: [t("Welcome to Ajaia Workspace")] },
+      { type: "heading", attrs: { level: 1 }, content: [t("Welcome to DraftVale")] },
       p(t("This document is owned by "), t("Avery", ["bold"]), t(" and shared with "), t("Morgan", ["bold"]), t(" as an editor.")),
       { type: "heading", attrs: { level: 2 }, content: [t("Try it")] },
       {
@@ -58,7 +58,7 @@ if (!existing?.length) {
   };
   const { data: doc, error } = await owner
     .from("documents")
-    .insert({ title: "Welcome to Ajaia Workspace", content, owner_id: ownerId })
+    .insert({ title: "Welcome to DraftVale", content, owner_id: ownerId })
     .select("id")
     .single();
   if (error) throw error;

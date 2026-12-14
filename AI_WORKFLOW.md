@@ -36,13 +36,32 @@ These came from running the checks, not from trusting the first draft:
 7. **Unknown package checked.** shadcn's init added a package named `cn`. Its provenance (the official `shadcn-ui/cn` repo) was confirmed before keeping it.
 8. **Mobile layout.** Screenshots showed the "recent" cards duplicating the list on phones, so they are hidden below the `sm` breakpoint.
 
+## The DraftVale redesign
+
+After the features worked, I asked for a premium redesign and renamed the product from Ajaia Workspace to DraftVale. The brief listed several design skills. This is what actually ran:
+
+| Skill | Status | How it was used |
+| --- | --- | --- |
+| **UI/UX Pro Max** | installed, run | Generated a design-system recommendation for a calm writing tool (warm ink on cream, restrained accent, minimal chrome). It informed the palette direction |
+| **Hallmark** | installed, run | Dealt the "Coral" theme and scaffolded `tokens.css` and `base.css`. Its rules were applied: tokens only, no tracked all-caps labels, focus-visible everywhere, reduced motion, no invented metrics or fake data |
+| Taste, Impeccable, OpenDesign, Emil Kowalski motion | **not installed** in this environment | Not run. Their published principles were applied by hand instead: short ease-out motion on transform and opacity only, press feedback, and a critique, audit and polish pass driven by screenshots |
+
+Problems found and fixed during the redesign:
+
+1. **Selector clash.** Hallmark's base stylesheet styled every `[data-slot]` element, the same attribute shadcn puts on all its primitives. Buttons turned grey and some text disappeared. The rule was rescoped to `[data-hallmark-slot]`.
+2. **Undefined font variable.** A font stack referenced a CSS variable that was never defined, which silently invalidates the whole declaration. It was removed.
+3. **Animated status broke a test and accessibility.** The new crossfade on the save label kept the outgoing "Saved" text in the DOM while it faded. The E2E "wait for Saved" passed too early, and a screen reader could briefly hear two states. The animated label is now `aria-hidden`, a separate live region holds only the current state, and the test waits on a `data-status` attribute.
+4. **Input focus looked like an error.** A full coral border was replaced with an ink border plus a soft outline.
+5. **Mobile toolbar buttons shrank** below their touch size. They are now fixed-size and the toolbar scrolls.
+6. **Screenshots captured mid-animation.** Documentation screenshots now disable animations, so they show the settled UI.
+
 ## How generated code was reviewed and verified
 
 - **Static checks:** `tsc --noEmit`, ESLint and `next build` run after each major change.
 - **Unit tests (Vitest, 24):** Markdown/TXT conversion including XSS-style inputs and unsafe links, file validation (type, size, binary), Zod schemas, the capability map, and the autosave guarantees (debounce, no concurrent saves, newer edits sent with newer versions, no premature "Saved", retry after failure, conflict stops retries).
 - **Database authorization (34 checks, live Supabase):** IDOR, viewer edit/rename/escalation/sharing attempts, editor ownership takeover/delete/sharing attempts, column-write attempts, stale-version writes, revocation and anonymous access.
 - **End-to-end (Playwright, 4 tests, against a production build):** the full flow from the brief with two separate accounts, direct API calls by a viewer (403) and a revoked user (404), import (valid and invalid files), signed-out redirects/401, mobile and tablet layouts with overflow checks, and no console errors.
-- **Visual review:** the screenshots in `docs/screenshots/` were inspected, and issues were fixed.
+- **Visual review:** the screenshots in `docs/screenshots/` were inspected at desktop, tablet and phone sizes, before and after the redesign, and issues were fixed (see above). Before-redesign shots are kept in `docs/screenshots/before/`.
 - _Candidate: describe your own review here (what you read line by line, what you tested manually, what you changed)._
 
 ## How security and UX were evaluated

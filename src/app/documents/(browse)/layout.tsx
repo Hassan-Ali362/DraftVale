@@ -19,7 +19,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
 function ShellSkeleton() {
   return (
     <div className="flex min-h-dvh">
-      <div className="hidden w-64 shrink-0 border-r bg-sidebar p-4 lg:block">
+      <div className="desk hidden w-64 shrink-0 border-r border-rule p-4 lg:block">
         <Skeleton className="h-7 w-36" />
         <Skeleton className="mt-6 h-8 w-full" />
         <Skeleton className="mt-6 h-4 w-28" />

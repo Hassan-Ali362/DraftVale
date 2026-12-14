@@ -1,6 +1,6 @@
-# Ajaia Workspace
+# DraftVale
 
-A focused document workspace: write rich-text documents, import Markdown or text files, and share them with teammates as viewers or editors. Access is enforced by Postgres Row Level Security.
+DraftVale is a calm document workspace: write rich-text documents, import Markdown or text files, and share them with teammates as viewers or editors. Access is enforced by Postgres Row Level Security.
 
 Built for the Ajaia Full Stack Product Engineer assessment (4–6 hour scope).
 
@@ -17,6 +17,10 @@ Built for the Ajaia Full Stack Product Engineer assessment (4–6 hour scope).
 | **Persistence** | Tiptap JSON stored in a `jsonb` column, so formatting survives reloads |
 | **Import** | `.txt`, `.md` and `.markdown` files up to 1 MB, by drag-and-drop or file picker. Validates extension, size and UTF-8. Markdown becomes headings, lists, bold, italic, links (http/https/mailto only), quotes and code |
 | **Sharing** | Owner shares by exact email as **viewer** or **editor**, changes permissions and revokes access. Shared documents show under "Shared with me" |
+
+## Design
+
+The interface is a single light theme built around paper on a desk. The sidebar and editor background are a warm "felt" surface, documents are cotton-white sheets, and primary controls are dark ink. One colour carries meaning: coral marks the server-confirmed **Saved** state and nothing else. Type is General Sans for the interface and document text, with Geist Mono for figures and keyboard shortcuts. All values come from design tokens in [`src/app/tokens.css`](src/app/tokens.css), and the shadcn variables map onto them in [`src/app/globals.css`](src/app/globals.css). Motion is short (320 ms at most) and uses ease-out curves. Anything that moves animates only transform and opacity: the sheet rises in, the save label crossfades and buttons give press feedback. Everything is turned off under `prefers-reduced-motion`. More detail is in [ARCHITECTURE.md § Design system](ARCHITECTURE.md#design-system).
 
 ## Tech stack
 

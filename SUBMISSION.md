@@ -1,4 +1,4 @@
-# Submission — Ajaia Workspace
+# Submission — DraftVale
 
 | Item | Location / status |
 | --- | --- |
@@ -10,6 +10,7 @@
 | Walkthrough video | **Pending** — see [WALKTHROUGH_URL.txt](WALKTHROUGH_URL.txt); script in [WALKTHROUGH_SCRIPT.md](WALKTHROUGH_SCRIPT.md) |
 | Demo accounts | `avery.demo@example.com` (owner), `morgan.demo@example.com` (editor on the sample doc). Password shared privately with the reviewer; seeded by `npm run seed:demo` |
 | Screenshots | [docs/screenshots/](docs/screenshots/) — captured from the running app by the Playwright suite |
+| Design system | [README.md § Design](README.md#design), [ARCHITECTURE.md § Design system](ARCHITECTURE.md#design-system) |
 | Known limitations | [README.md § Known limitations](README.md#known-limitations) |
 
 ## Screenshots
@@ -21,9 +22,19 @@
 | ![Shared with me](docs/screenshots/05-shared-with-me.png) | ![Viewer](docs/screenshots/06-viewer.png) |
 | ![Import](docs/screenshots/07-import-dialog.png) | ![Mobile editor](docs/screenshots/11-mobile-editor.png) |
 
+### Before and after the redesign
+
+The first version shipped with a plain shadcn theme (commit `665e942`). The current version is the DraftVale redesign: same features, same tests, new visual system.
+
+| Before | After |
+| --- | --- |
+| ![Before: dashboard](docs/screenshots/before/02-dashboard.png) | ![After: dashboard](docs/screenshots/02-dashboard.png) |
+| ![Before: editor](docs/screenshots/before/03-editor.png) | ![After: editor](docs/screenshots/03-editor.png) |
+| ![Before: sign in](docs/screenshots/before/01-login.png) | ![After: sign in](docs/screenshots/01-login.png) |
+
 ## Test results
 
-Run locally on 2026-12-15 against the live Supabase project, using a production build (`next build && next start`):
+Run locally on 2026-12-15, after the DraftVale redesign, against the live Supabase project and a production build (`next build && next start`):
 
 | Check | Result |
 | --- | --- |

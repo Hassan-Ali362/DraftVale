@@ -52,10 +52,10 @@ describe("markdownToDoc", () => {
   });
 
   it("drops unsafe link protocols but keeps the text", () => {
-    const doc = markdownToDoc("[click](javascript:alert(1)) and [site](https://ajaia.example)");
+    const doc = markdownToDoc("[click](javascript:alert(1)) and [site](https://draftvale.example)");
     const json = JSON.stringify(doc);
     expect(json).not.toContain("javascript:");
-    expect(json).toContain('"href":"https://ajaia.example"');
+    expect(json).toContain('"href":"https://draftvale.example"');
     expect(json).toContain("click");
   });
 

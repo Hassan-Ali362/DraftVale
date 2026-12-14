@@ -122,7 +122,7 @@ export function ShareDialog({ documentId, title, owner }: { documentId: string; 
       <DialogContent className="gap-5 sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="truncate pr-6">Share “{title}”</DialogTitle>
-          <DialogDescription>Invite people who have an Ajaia Workspace account.</DialogDescription>
+          <DialogDescription>Invite people who already have a DraftVale account.</DialogDescription>
         </DialogHeader>
 
         <form onSubmit={onInvite} className="space-y-2" noValidate>
@@ -145,19 +145,19 @@ export function ShareDialog({ documentId, title, owner }: { documentId: string; 
             </Button>
           </div>
           {error && (
-            <p id="share-error" role="alert" className="text-xs text-destructive">
+            <p id="share-error" role="alert" className="text-xs text-error">
               {error}
             </p>
           )}
         </form>
 
         <div>
-          <h3 className="mb-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">People with access</h3>
+          <h3 className="mb-2 text-sm font-medium tracking-normal text-ink-2">People with access</h3>
           <ul className="-mx-2 max-h-72 space-y-0.5 overflow-y-auto">
             <li className="flex items-center gap-3 rounded-md px-2 py-2">
               <PersonAvatar person={owner} />
               <PersonLine person={owner} suffix="(you)" />
-              <span className="pr-2 text-xs text-muted-foreground">Owner</span>
+              <span className="pr-2 text-xs font-medium text-ink-2">Owner</span>
             </li>
             {collaborators === null ? (
               <li className="flex items-center gap-3 px-2 py-2">
@@ -174,7 +174,7 @@ export function ShareDialog({ documentId, title, owner }: { documentId: string; 
                     animate={{ opacity: 1, height: "auto" }}
                     exit={reduce ? { opacity: 0 } : { opacity: 0, height: 0 }}
                     transition={{ duration: 0.18 }}
-                    className="flex items-center gap-3 rounded-md px-2 py-2 hover:bg-muted/50"
+                    className="flex items-center gap-3 rounded-[var(--radius-input)] px-2 py-2 transition-colors duration-[var(--dur-micro)] hover:bg-paper/70"
                   >
                     <PersonAvatar person={{ id: c.userId, email: c.email, displayName: c.displayName }} />
                     <PersonLine person={c} />
@@ -193,7 +193,7 @@ export function ShareDialog({ documentId, title, owner }: { documentId: string; 
                           onClick={() => revoke(c)}
                           disabled={busyUser === c.userId}
                           aria-label={`Remove access for ${personName(c)}`}
-                          className="text-muted-foreground hover:text-destructive"
+                          className="text-ink-3 hover:text-error"
                         >
                           <X />
                         </Button>
@@ -206,7 +206,7 @@ export function ShareDialog({ documentId, title, owner }: { documentId: string; 
             )}
           </ul>
           {collaborators?.length === 0 && (
-            <p className="mt-1 text-sm text-muted-foreground">Only you can see this document.</p>
+            <p className="mt-1 text-sm text-ink-3">Only you can see this document.</p>
           )}
         </div>
       </DialogContent>
@@ -218,9 +218,9 @@ function PersonLine({ person, suffix }: { person: { displayName: string | null; 
   return (
     <span className="min-w-0 flex-1">
       <span className="block truncate text-sm font-medium">
-        {personName(person)} {suffix && <span className="font-normal text-muted-foreground">{suffix}</span>}
+        {personName(person)} {suffix && <span className="font-normal text-ink-3">{suffix}</span>}
       </span>
-      <span className="block truncate text-xs text-muted-foreground">{person.email}</span>
+      <span className="block truncate text-xs text-ink-3">{person.email}</span>
     </span>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
-import { AlertCircle, Check, CloudOff, Loader2 } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AlertCircle, Check, CloudOff, Loader2, PenLine } from "lucide-react";
 import type { SaveStatus } from "@/lib/autosave";
 import { cn } from "@/lib/utils";
 
@@ -13,20 +14,43 @@ const COPY: Record<SaveStatus, string> = {
 };
 
 export function SaveIndicator({ status, onRetry }: { status: SaveStatus; onRetry?: () => void }) {
-  const Icon = status === "saving" ? Loader2 : status === "saved" ? Check : status === "error" ? CloudOff : AlertCircle;
+  const reduce = useReducedMotion();
+  const Icon =
+    status === "saving"
+      ? Loader2
+      : status === "saved"
+        ? Check
+        : status === "error"
+          ? CloudOff
+          : status === "unsaved"
+            ? PenLine
+            : AlertCircle;
   return (
     <span
-      role="status"
-      aria-live="polite"
+      data-status={status}
       className={cn(
         "flex shrink-0 items-center gap-1.5 text-xs whitespace-nowrap",
-        status === "error" || status === "conflict" ? "text-destructive" : "text-muted-foreground",
+        status === "error" || status === "conflict" ? "text-error" : status === "saved" ? "pressed-ink" : "text-ink-3",
       )}
     >
-      <Icon className={cn("size-3.5", status === "saving" && "animate-spin", status === "unsaved" && "hidden")} />
-      {status === "unsaved" && <span className="size-1.5 rounded-full bg-amber-500" aria-hidden="true" />}
-      <span className="hidden sm:inline">{COPY[status]}</span>
-      <span className="sr-only sm:hidden">{COPY[status]}</span>
+      {/* One live region with only the current status; the animated label is visual only. */}
+      <span role="status" aria-live="polite" className="sr-only">
+        {COPY[status]}
+      </span>
+      <AnimatePresence mode="popLayout" initial={false}>
+        <motion.span
+          key={status}
+          aria-hidden="true"
+          className="flex items-center gap-1.5"
+          initial={reduce ? { opacity: 0 } : { opacity: 0, y: 2 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={reduce ? { opacity: 0 } : { opacity: 0, y: -2 }}
+          transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+        >
+          <Icon className={cn("size-3.5", status === "saving" && "animate-spin")} />
+          <span className="hidden sm:inline">{COPY[status]}</span>
+        </motion.span>
+      </AnimatePresence>
       {status === "error" && onRetry && (
         <button type="button" onClick={onRetry} className="font-medium underline underline-offset-2">
           Retry now

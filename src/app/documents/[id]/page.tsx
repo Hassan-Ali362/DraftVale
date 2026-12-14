@@ -30,12 +30,12 @@ async function LoadedDocument({ params }: { params: PageProps<"/documents/[id]">
 
 function EditorSkeleton() {
   return (
-    <div className="min-h-dvh bg-card" aria-busy="true" aria-label="Loading document">
-      <div className="flex h-14 items-center gap-3 border-b px-4">
+    <div className="desk min-h-dvh" aria-busy="true" aria-label="Loading document">
+      <div className="flex h-14 items-center gap-3 border-b border-rule bg-paper px-4">
         <Skeleton className="size-8" />
         <Skeleton className="h-5 w-48" />
       </div>
-      <div className="mx-auto max-w-[44rem] space-y-4 px-8 pt-24">
+      <div className="stock mx-auto mt-24 max-w-[50rem] space-y-4 px-6 py-16 sm:rounded-[var(--radius-stock)] sm:px-16">
         <Skeleton className="h-8 w-2/3" />
         <Skeleton className="h-4 w-full" />
         <Skeleton className="h-4 w-11/12" />

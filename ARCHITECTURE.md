@@ -53,7 +53,19 @@ src/
 
 - **Cache Components is on** (the scaffold default in Next 16). Everything that reads the session runs inside `<Suspense>`, so the layouts and skeletons prerender as a static shell and the user-specific data streams in.
 - Server Components do the first data read (no client-side loading flash for the list or the document). Mutations go through `fetch` to Route Handlers, followed by `router.refresh()`.
-- **Design system:** a single light "paper and ink" theme (warm neutrals, one deep-spruce accent). Geist is used for UI and Newsreader (serif) for document text. Borders and shadows are kept subtle. Motion is used only for list entrance, the mobile drawer, collaborator add/remove and banners, and it honors `prefers-reduced-motion` both in CSS and through `useReducedMotion`.
+- The design system is described in the next section.
+
+## Design system
+
+The visual layer was redesigned after the features were complete. The redesign changed no API, schema, permission rule or data flow.
+
+- **Concept: paper on a desk.** Navigation and the editor background sit on a soft, textured "felt" surface (`.desk`). Documents, menus, dialogs and the toolbar are cotton-stock sheets (`.stock`) with layered shadows. Pressed or selected states sink into the surface (`.groove`).
+- **Tokens.** [`src/app/tokens.css`](src/app/tokens.css) holds colour, type, radius, shadow and duration tokens, plus the texture tiles in `public/textures/`. [`src/app/globals.css`](src/app/globals.css) maps the shadcn variables (`--primary`, `--ring`, `--muted-foreground`, …) onto them, so the generated primitives inherit the theme without forks. Components use token classes only, never raw hex values.
+- **Colour has one job.** The palette is warm ink neutrals. Primary buttons are dark ink. Coral appears only on the server-confirmed "Saved" state, so the one accent signals that the work is safe. Errors use a separate error token.
+- **Type.** General Sans (Fontshare) is used for the interface and document text, and Geist Mono (`next/font`) for counts, list numbers and shortcuts. Headings use tight tracking and sentence case; there are no all-caps tracked labels.
+- **Interaction states.** Every control has hover, active (scale press), focus-visible (a 2px focus ring that never relies on colour alone) and disabled states. Inputs focus with an ink border and a soft outline, so focus never looks like an error.
+- **Motion.** Durations are 120–320 ms with ease-out curves. Movement uses only transform and opacity; colour changes on hover are plain transitions. The editor sheet rises in, the save label crossfades between states, the mobile drawer slides and buttons press. Everything is disabled under `prefers-reduced-motion`. The save indicator keeps a separate, unanimated screen-reader live region, so assistive tech never hears two states at once.
+- **Responsive.** The sidebar becomes a drawer below `md`. "Recently edited" sheets are hidden on phones because they duplicate the list. The toolbar scrolls horizontally rather than wrapping, and the E2E suite asserts there is no horizontal overflow at 390 px and 820 px.
 
 ## Backend responsibilities (Route Handlers)
 

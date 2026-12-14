@@ -62,9 +62,9 @@ function ToolbarButton({
           onMouseDown={(e) => e.preventDefault() /* keep editor selection */}
           onClick={onClick}
           className={cn(
-            "flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors",
-            "hover:bg-muted hover:text-foreground focus-visible:outline-2 disabled:pointer-events-none disabled:opacity-35",
-            active && "bg-accent text-accent-foreground hover:bg-accent",
+            "press flex size-9 shrink-0 items-center justify-center rounded-[var(--radius-input)] text-ink-2 transition-[background-color,color,box-shadow,transform] duration-[var(--dur-micro)]",
+            "hover:bg-paper-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-[var(--color-focus)] focus-visible:transition-none disabled:pointer-events-none disabled:opacity-35",
+            active && "groove text-ink hover:bg-paper-2",
           )}
         >
           <Icon className="size-4" strokeWidth={2.1} />
@@ -72,13 +72,13 @@ function ToolbarButton({
       </TooltipTrigger>
       <TooltipContent side="bottom" className="flex items-center gap-2">
         {label}
-        {shortcut && <kbd className="font-sans text-[10px] opacity-70">{shortcut}</kbd>}
+        {shortcut && <kbd className="fig text-[10px] opacity-70">{shortcut}</kbd>}
       </TooltipContent>
     </Tooltip>
   );
 }
 
-const Divider = () => <span className="mx-1 h-5 w-px shrink-0 bg-border" aria-hidden="true" />;
+const Divider = () => <span className="mx-1.5 h-5 w-px shrink-0 bg-rule-2" aria-hidden="true" />;
 
 export function EditorToolbar({ editor }: { editor: Editor }) {
   const state = useEditorState({
@@ -114,7 +114,7 @@ export function EditorToolbar({ editor }: { editor: Editor }) {
     <div
       role="toolbar"
       aria-label="Formatting"
-      className="flex items-center gap-0.5 overflow-x-auto rounded-lg border bg-card px-1.5 py-1 shadow-[var(--shadow-soft)] [scrollbar-width:none]"
+      className="stock flex max-w-full items-center gap-0.5 overflow-x-auto rounded-[var(--radius-card)] px-1.5 py-1 [scrollbar-width:none]"
     >
       <ToolbarButton icon={Undo2} label="Undo" shortcut={`${mod}+Z`} disabled={!state.canUndo} onClick={() => chain().undo().run()} />
       <ToolbarButton icon={Redo2} label="Redo" shortcut={`${mod}+Shift+Z`} disabled={!state.canRedo} onClick={() => chain().redo().run()} />
@@ -124,10 +124,10 @@ export function EditorToolbar({ editor }: { editor: Editor }) {
           <button
             type="button"
             aria-label={`Text style: ${current.label}`}
-            className="flex h-8 w-[8.5rem] shrink-0 items-center justify-between gap-1 rounded-md px-2.5 text-sm text-foreground hover:bg-muted data-[state=open]:bg-muted"
+            className="flex h-9 w-[8.75rem] shrink-0 items-center justify-between gap-1 rounded-[var(--radius-input)] px-2.5 text-sm font-medium text-ink transition-colors duration-[var(--dur-micro)] hover:bg-paper-2 focus-visible:outline-2 focus-visible:outline-[var(--color-focus)] data-[state=open]:bg-paper-2"
           >
             {current.label}
-            <ChevronDown className="size-3.5 text-muted-foreground" />
+            <ChevronDown className="size-3.5 text-ink-3" />
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-52" onCloseAutoFocus={(e) => e.preventDefault()}>
@@ -135,7 +135,7 @@ export function EditorToolbar({ editor }: { editor: Editor }) {
             {BLOCKS.map((b) => (
               <DropdownMenuRadioItem key={b.value} value={b.value} className="justify-between">
                 <span className={b.className}>{b.label}</span>
-                <span className="ml-auto pl-4 text-[10px] text-muted-foreground">{b.shortcut}</span>
+                <span className="fig ml-auto pl-4 text-[10px] text-ink-3">{b.shortcut}</span>
               </DropdownMenuRadioItem>
             ))}
           </DropdownMenuRadioGroup>

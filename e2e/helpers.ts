@@ -38,7 +38,9 @@ export async function signIn(page: Page, user: { email: string; password: string
 }
 
 export async function waitForSaved(page: Page) {
-  await expect(page.getByRole("status").filter({ hasText: /Saved/ })).toBeVisible();
+  // The indicator exposes its real state; "Saved" only appears once the server has confirmed.
+  await expect(page.locator('[data-status="saved"]')).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: /^Saved$/ })).toHaveCount(1);
 }
 
 /** Removes throwaway accounts left behind by an interrupted earlier run. */

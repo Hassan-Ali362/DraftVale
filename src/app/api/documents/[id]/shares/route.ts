@@ -28,7 +28,7 @@ export const POST = withAuth(async ({ supabase, user }, request: NextRequest, ct
   if (lookupError) throw lookupError;
   const target = (matches as { id: string }[] | null)?.[0];
   if (!target) {
-    throw new HttpError(404, "No Ajaia Workspace account uses that email. Ask them to sign up first.");
+    throw new HttpError(404, "No DraftVale account uses that email. Ask them to sign up first.");
   }
   if (target.id === user.id) throw new HttpError(400, "You already own this document");
 

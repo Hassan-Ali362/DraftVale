@@ -26,7 +26,7 @@ async function newPage(browser: Browser) {
 test("signed-out users are redirected and the API rejects them", async ({ page, request }) => {
   await page.goto("/documents");
   await expect(page).toHaveURL(/\/login\?next=%2Fdocuments/);
-  await page.screenshot({ path: shots("01-login") });
+  await page.screenshot({ path: shots("01-login"), animations: "disabled" });
 
   const res = await request.get("/api/documents");
   expect(res.status()).toBe(401);
@@ -50,7 +50,7 @@ test("create, rename, format, persist, share, permissions and revoke", async ({ 
   await waitForSaved(a);
 
   // 4. A formats the content: heading, bold, list
-  const body = a.locator(".ajaia-prose");
+  const body = a.locator(".dv-prose");
   await body.click();
   await a.getByRole("button", { name: /Text style/ }).click();
   await a.getByRole("menuitemradio", { name: /Heading 1/ }).click();
@@ -69,15 +69,15 @@ test("create, rename, format, persist, share, permissions and revoke", async ({ 
   await a.getByRole("button", { name: "Underline" }).click();
   await a.keyboard.type(" (md + txt)");
   await waitForSaved(a);
-  await a.screenshot({ path: shots("03-editor") });
+  await a.screenshot({ path: shots("03-editor"), animations: "disabled" });
 
   // 5–6. Refresh: formatting and content survive
   await a.reload();
   await expect(a.getByLabel("Document title")).toHaveValue("Quarterly planning notes");
-  await expect(a.locator(".ajaia-prose h1")).toHaveText("Goals for Q3");
-  await expect(a.locator(".ajaia-prose strong")).toHaveText("three features");
-  await expect(a.locator(".ajaia-prose ul li")).toHaveCount(2);
-  await expect(a.locator(".ajaia-prose u")).toHaveText(" (md + txt)");
+  await expect(a.locator(".dv-prose h1")).toHaveText("Goals for Q3");
+  await expect(a.locator(".dv-prose strong")).toHaveText("three features");
+  await expect(a.locator(".dv-prose ul li")).toHaveCount(2);
+  await expect(a.locator(".dv-prose u")).toHaveText(" (md + txt)");
 
   // 7. A shares with B as a viewer
   await a.getByRole("button", { name: "Share" }).click();
@@ -87,14 +87,14 @@ test("create, rename, format, persist, share, permissions and revoke", async ({ 
   await a.getByRole("option", { name: "Can view" }).click();
   await dialog.getByRole("button", { name: "Invite" }).click();
   await expect(dialog.getByText(collaborator.email)).toBeVisible();
-  await a.screenshot({ path: shots("04-share-dialog") });
+  await a.screenshot({ path: shots("04-share-dialog"), animations: "disabled" });
   await a.keyboard.press("Escape");
 
   // Sharing with an unknown email is rejected with a clear message
   await a.getByRole("button", { name: "Share" }).click();
   await dialog.getByLabel("Email address").fill("nobody-here@example.com");
   await dialog.getByRole("button", { name: "Invite" }).click();
-  await expect(dialog.getByRole("alert")).toContainText("No Ajaia Workspace account");
+  await expect(dialog.getByRole("alert")).toContainText("No DraftVale account");
   await a.keyboard.press("Escape");
 
   // 8–10. B logs in, sees it under Shared with me, and can only read it
@@ -103,17 +103,19 @@ test("create, rename, format, persist, share, permissions and revoke", async ({ 
   await b.goto("/documents?view=shared");
   const sharedLink = b.getByRole("link", { name: "Quarterly planning notes" });
   await expect(sharedLink).toBeVisible();
-  await expect(b.getByText("Shared with you · Can view")).toBeVisible();
-  await b.screenshot({ path: shots("05-shared-with-me") });
+  const sharedRow = b.getByRole("listitem").filter({ has: sharedLink });
+  await expect(sharedRow.getByText("Shared with you")).toBeVisible();
+  await expect(sharedRow.getByText("Can view", { exact: true })).toBeVisible();
+  await b.screenshot({ path: shots("05-shared-with-me"), animations: "disabled" });
   await sharedLink.click();
-  await expect(b.locator(".ajaia-prose h1")).toHaveText("Goals for Q3");
-  await expect(b.locator(".ajaia-prose")).toHaveAttribute("contenteditable", "false");
+  await expect(b.locator(".dv-prose h1")).toHaveText("Goals for Q3");
+  await expect(b.locator(".dv-prose")).toHaveAttribute("contenteditable", "false");
   await expect(b.getByText(/View only/)).toBeVisible();
   await expect(b.getByLabel("Document title")).toHaveCount(0);
   await expect(b.getByRole("button", { name: "Share" })).toHaveCount(0);
-  await b.screenshot({ path: shots("06-viewer") });
+  await b.screenshot({ path: shots("06-viewer"), animations: "disabled" });
   // Interacting with a read-only document never triggers a save attempt.
-  await b.locator(".ajaia-prose h1").click();
+  await b.locator(".dv-prose h1").click();
   await b.keyboard.type("x");
   await b.waitForTimeout(1500);
   await expect(b.getByText(/no longer have permission|Not saved/)).toHaveCount(0);
@@ -146,8 +148,8 @@ test("create, rename, format, persist, share, permissions and revoke", async ({ 
   await a.keyboard.press("Escape");
 
   await b.reload();
-  await expect(b.locator(".ajaia-prose")).toHaveAttribute("contenteditable", "true");
-  await b.locator(".ajaia-prose p").last().click();
+  await expect(b.locator(".dv-prose")).toHaveAttribute("contenteditable", "true");
+  await b.locator(".dv-prose p").last().click();
   await b.keyboard.press("End");
   await b.keyboard.press("Enter");
   await b.keyboard.type("Added by the collaborator.");
@@ -156,7 +158,7 @@ test("create, rename, format, persist, share, permissions and revoke", async ({ 
   await expect(b.getByRole("button", { name: "Share" })).toHaveCount(0);
 
   await a.reload();
-  await expect(a.locator(".ajaia-prose")).toContainText("Added by the collaborator.");
+  await expect(a.locator(".dv-prose")).toContainText("Added by the collaborator.");
 
   // 12–13. A revokes access; B can no longer open it or call the API
   await a.getByRole("button", { name: "Share" }).click();
@@ -174,7 +176,7 @@ test("create, rename, format, persist, share, permissions and revoke", async ({ 
   // Dashboard distinguishes owned documents
   await a.goto("/documents");
   await expect(a.getByRole("link", { name: "Quarterly planning notes" }).first()).toBeVisible();
-  await a.screenshot({ path: shots("02-dashboard") });
+  await a.screenshot({ path: shots("02-dashboard"), animations: "disabled" });
 });
 
 test("import a markdown file and reject unsupported files", async ({ page }) => {
@@ -187,7 +189,7 @@ test("import a markdown file and reject unsupported files", async ({ page }) => 
   await page.getByRole("button", { name: "Import file" }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByText("Markdown (.md) or plain text (.txt), up to 1 MB")).toBeVisible();
-  await page.screenshot({ path: shots("07-import-dialog") });
+  await page.screenshot({ path: shots("07-import-dialog"), animations: "disabled" });
 
   const input = dialog.locator('input[type="file"]');
   await input.setInputFiles({ name: "slides.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4") });
@@ -200,19 +202,19 @@ test("import a markdown file and reject unsupported files", async ({ page }) => 
   });
   await expect(page).toHaveURL(/\/documents\/[0-9a-f-]{36}$/);
   await expect(page.getByLabel("Document title")).toHaveValue("launch brief");
-  await expect(page.locator(".ajaia-prose h1")).toHaveText("Launch brief");
-  await expect(page.locator(".ajaia-prose strong")).toHaveText("beta");
-  await expect(page.locator(".ajaia-prose ol li")).toHaveCount(2);
+  await expect(page.locator(".dv-prose h1")).toHaveText("Launch brief");
+  await expect(page.locator(".dv-prose strong")).toHaveText("beta");
+  await expect(page.locator(".dv-prose ol li")).toHaveCount(2);
 
   // Imported content is editable and persists
-  await page.locator(".ajaia-prose ol li").last().click();
+  await page.locator(".dv-prose ol li").last().click();
   await page.keyboard.press("End");
   await page.keyboard.press("Enter");
   await page.keyboard.type("Ship");
   await waitForSaved(page);
   await page.reload();
-  await expect(page.locator(".ajaia-prose ol li")).toHaveCount(3);
-  await page.screenshot({ path: shots("08-imported") });
+  await expect(page.locator(".dv-prose ol li")).toHaveCount(3);
+  await page.screenshot({ path: shots("08-imported"), animations: "disabled" });
   expect(errors, "no console or runtime errors").toEqual([]);
 });
 
@@ -222,17 +224,21 @@ test("responsive layouts", async ({ browser }) => {
   await signIn(page, owner);
   await expect(page.getByRole("button", { name: "Open navigation" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "All documents" })).toBeVisible();
-  await page.screenshot({ path: shots("09-mobile-dashboard") });
+  await page.screenshot({ path: shots("09-mobile-dashboard"), animations: "disabled" });
   await page.getByRole("button", { name: "Open navigation" }).click();
-  await expect(page.getByRole("dialog", { name: "Navigation" })).toBeVisible();
-  await page.screenshot({ path: shots("10-mobile-nav") });
+  const drawer = page.getByRole("dialog", { name: "Navigation" });
+  await expect(drawer).toBeVisible();
+  // Wait for the slide-in to settle before capturing, then check it is fully on screen.
+  await page.waitForTimeout(600);
+  expect((await drawer.boundingBox())?.x).toBe(0);
+  await page.screenshot({ path: shots("10-mobile-nav"), animations: "disabled" });
   await page.keyboard.press("Escape");
   await page.getByRole("link", { name: "launch brief" }).first().click();
-  await expect(page.locator(".ajaia-prose h1")).toBeVisible();
+  await expect(page.locator(".dv-prose h1")).toBeVisible();
   // No horizontal overflow on mobile
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(1);
-  await page.screenshot({ path: shots("11-mobile-editor") });
+  await page.screenshot({ path: shots("11-mobile-editor"), animations: "disabled" });
   await context.close();
 
   const tablet = await browser.newPage({ viewport: { width: 820, height: 1180 } });
@@ -240,5 +246,5 @@ test("responsive layouts", async ({ browser }) => {
   await expect(tablet.getByRole("heading", { name: "All documents" })).toBeVisible();
   const tabletOverflow = await tablet.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(tabletOverflow).toBeLessThanOrEqual(1);
-  await tablet.screenshot({ path: shots("12-tablet-dashboard") });
+  await tablet.screenshot({ path: shots("12-tablet-dashboard"), animations: "disabled" });
 });

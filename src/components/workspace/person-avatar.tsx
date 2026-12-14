@@ -2,11 +2,10 @@ import { cn } from "@/lib/utils";
 import { initials, personName } from "@/lib/format";
 
 const TONES = [
-  "bg-[oklch(0.9_0.04_168)] text-[oklch(0.32_0.06_168)]",
-  "bg-[oklch(0.91_0.04_60)] text-[oklch(0.38_0.07_55)]",
-  "bg-[oklch(0.91_0.035_260)] text-[oklch(0.36_0.08_260)]",
-  "bg-[oklch(0.91_0.04_20)] text-[oklch(0.4_0.09_25)]",
-  "bg-[oklch(0.92_0.04_110)] text-[oklch(0.38_0.06_115)]",
+  "bg-[var(--color-tone-clay)] text-[var(--color-tone-clay-ink)]",
+  "bg-[var(--color-tone-sage)] text-[var(--color-tone-sage-ink)]",
+  "bg-[var(--color-tone-slate)] text-[var(--color-tone-slate-ink)]",
+  "bg-[var(--color-tone-sand)] text-[var(--color-tone-sand-ink)]",
 ];
 
 function tone(seed: string) {
@@ -29,7 +28,7 @@ export function PersonAvatar({
       title={personName(person)}
       aria-hidden="true"
       className={cn(
-        "inline-flex shrink-0 select-none items-center justify-center rounded-full font-semibold",
+        "inline-flex shrink-0 select-none items-center justify-center rounded-full font-semibold shadow-[inset_0_0_0_1px_oklch(var(--shade)/0.08)]",
         size === "sm" ? "size-5 text-[9px]" : "size-7 text-[11px]",
         tone(person.id),
         className,

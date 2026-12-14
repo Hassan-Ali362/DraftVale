@@ -30,7 +30,6 @@ import { api } from "@/lib/api/client";
 import { capabilitiesFor, roleLabel } from "@/lib/documents/permissions";
 import type { DocumentSummary } from "@/lib/documents/types";
 import { fullDate, personName, relativeTime } from "@/lib/format";
-import { cn } from "@/lib/utils";
 
 export type View = "all" | "mine" | "shared";
 
@@ -71,28 +70,28 @@ export function DocumentBrowser({
   const heading = HEADINGS[view];
 
   return (
-    <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-6 pb-16 sm:px-8 lg:pt-10">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <main className="mx-auto w-full max-w-[68rem] flex-1 px-4 pt-7 pb-20 sm:px-8 lg:px-12 lg:pt-12">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">{heading.title}</h1>
-          <p className="mt-0.5 text-sm text-muted-foreground">
-            {inView.length} {inView.length === 1 ? "document" : "documents"}
+          <h1 className="text-[1.75rem] leading-tight text-ink">{heading.title}</h1>
+          <p className="mt-1 text-sm text-ink-3">
+            <span className="fig">{inView.length}</span> {inView.length === 1 ? "document" : "documents"}
           </p>
         </div>
         <div className="flex items-center gap-2">
           <div className="relative flex-1 sm:w-64 sm:flex-none">
-            <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-3" />
             <Input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search by title or owner"
               aria-label="Search documents"
-              className="h-9 bg-card pl-8"
+              className="h-10 pl-9"
             />
           </div>
-          <ImportButton className="hidden h-9 sm:inline-flex lg:hidden" />
-          <Button className="h-9 lg:hidden" onClick={() => create()} disabled={creating} aria-label="New document">
+          <ImportButton className="hidden h-10 sm:inline-flex lg:hidden" />
+          <Button className="h-10 lg:hidden" onClick={() => create()} disabled={creating} aria-label="New document">
             {creating ? <Loader2 className="animate-spin" /> : <Plus />}
             <span className="hidden sm:inline">New</span>
           </Button>
@@ -100,11 +99,11 @@ export function DocumentBrowser({
       </div>
 
       {recent.length > 0 && (
-        <section aria-labelledby="recent-heading" className="mt-8 hidden sm:block">
-          <h2 id="recent-heading" className="mb-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-            Jump back in
+        <section aria-labelledby="recent-heading" className="mt-10 hidden sm:block">
+          <h2 id="recent-heading" className="mb-4 text-sm font-medium text-ink-2">
+            Recently edited
           </h2>
-          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="grid grid-cols-2 gap-5 lg:grid-cols-4">
             {recent.map((doc, i) => (
               <RecentCard key={doc.id} doc={doc} index={i} />
             ))}
@@ -112,23 +111,23 @@ export function DocumentBrowser({
         </section>
       )}
 
-      <section aria-label={heading.title} className="mt-8">
+      <section aria-label={heading.title} className="mt-10">
         {inView.length === 0 ? (
           <EmptyState view={view} onCreate={() => create()} creating={creating} title={heading.empty} />
         ) : filtered.length === 0 ? (
-          <div className="rounded-lg border border-dashed px-6 py-14 text-center">
-            <p className="text-sm font-medium">No documents match “{query}”</p>
-            <p className="mt-1 text-sm text-muted-foreground">Try a different title or owner name.</p>
+          <div className="groove rounded-[var(--radius-card)] px-6 py-14 text-center">
+            <p className="text-sm font-medium text-ink">No documents match “{query}”</p>
+            <p className="mt-1 text-sm text-ink-3">Try a different title or owner name.</p>
           </div>
         ) : (
-          <div className="overflow-hidden rounded-lg border bg-card shadow-[var(--shadow-soft)]">
-            <div className="hidden grid-cols-[minmax(0,1fr)_11rem_8.5rem_2.5rem] gap-4 border-b bg-muted/40 px-4 py-2 text-xs font-medium text-muted-foreground md:grid">
+          <div className="stock overflow-hidden rounded-[var(--radius-stock)]">
+            <div className="hidden grid-cols-[minmax(0,1fr)_11rem_8.5rem_2.5rem] gap-4 border-b border-rule px-5 py-2.5 text-xs font-medium text-ink-3 md:grid">
               <span>Name</span>
               <span>Owner</span>
               <span>Last edited</span>
               <span className="sr-only">Actions</span>
             </div>
-            <ul className="divide-y">
+            <ul className="divide-y divide-rule">
               {filtered.map((doc) => (
                 <DocumentRow
                   key={doc.id}
@@ -156,21 +155,23 @@ function RecentCard({ doc, index }: { doc: DocumentSummary; index: number }) {
     <motion.li
       initial={reduce ? false : { opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.22, delay: index * 0.04, ease: "easeOut" }}
+      transition={{ duration: 0.22, delay: index * 0.04, ease: [0.16, 1, 0.3, 1] }}
     >
       <Link
         href={`/documents/${doc.id}`}
-        className="group flex h-full flex-col rounded-lg border bg-card p-4 shadow-[var(--shadow-soft)] transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:border-ring/40 hover:shadow-[var(--shadow-pop)] motion-reduce:hover:translate-y-0"
+        className="stock stock-lift group relative flex aspect-[4/3.4] flex-col rounded-[var(--radius-stock)] p-4 [clip-path:polygon(0_0,calc(100%-22px)_0,100%_22px,100%_100%,0_100%)]"
       >
-        <span className="flex items-center justify-between">
-          <DocIcon shared={shared} />
-          {shared && (
-            <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">{roleLabel(doc.role)}</span>
-          )}
+        {/* The folded corner of the sheet */}
+        <span
+          aria-hidden="true"
+          className="absolute top-0 right-0 size-[22px] rounded-bl-[4px] bg-paper-3 shadow-[-1px_1px_2px_oklch(var(--shade)/0.18)]"
+        />
+        <DocIcon shared={shared} />
+        <span className="mt-auto line-clamp-3 text-[0.95rem] leading-snug font-medium text-ink decoration-[var(--color-coral-deep)] underline-offset-2 group-hover:underline">
+          {doc.title}
         </span>
-        <span className="mt-4 line-clamp-2 font-medium leading-snug group-hover:text-primary">{doc.title}</span>
-        <span className="mt-auto pt-3 text-xs text-muted-foreground" suppressHydrationWarning>
-          {shared ? `${personName(doc.owner)} · ` : ""}
+        <span className="mt-2 flex items-center gap-2 text-xs text-ink-3" suppressHydrationWarning>
+          {shared && <PersonAvatar person={doc.owner} size="sm" />}
           {relativeTime(doc.updatedAt)}
         </span>
       </Link>
@@ -178,13 +179,18 @@ function RecentCard({ doc, index }: { doc: DocumentSummary; index: number }) {
   );
 }
 
+function AccessTag({ role }: { role: DocumentSummary["role"] }) {
+  return (
+    <span className="inline-flex h-5 shrink-0 items-center rounded-[4px] border border-rule-2 px-1.5 text-[11px] font-medium text-ink-2">
+      {roleLabel(role)}
+    </span>
+  );
+}
+
 function DocIcon({ shared }: { shared: boolean }) {
   return (
     <span
-      className={cn(
-        "flex size-8 shrink-0 items-center justify-center rounded-md",
-        shared ? "bg-[oklch(0.94_0.03_60)] text-[oklch(0.45_0.08_55)]" : "bg-accent text-accent-foreground",
-      )}
+      className="flex size-8 shrink-0 items-center justify-center rounded-[var(--radius-input)] bg-paper-2 text-ink-2 shadow-[var(--press-groove)]"
       aria-hidden="true"
     >
       {shared ? <Users className="size-4" /> : <FileText className="size-4" />}
@@ -206,33 +212,34 @@ function DocumentRow({
   const can = capabilitiesFor(doc.role);
   const shared = doc.role !== "owner";
   return (
-    <li className="group relative grid grid-cols-[minmax(0,1fr)_2.5rem] items-center gap-4 px-4 py-3 transition-colors hover:bg-muted/40 md:grid-cols-[minmax(0,1fr)_11rem_8.5rem_2.5rem]">
+    <li className="group relative grid grid-cols-[minmax(0,1fr)_2.5rem] items-center gap-4 px-5 py-3.5 transition-colors duration-[var(--dur-micro)] hover:bg-paper/60 md:grid-cols-[minmax(0,1fr)_11rem_8.5rem_2.5rem]">
       <div className="flex min-w-0 items-center gap-3">
         <DocIcon shared={shared} />
         <div className="min-w-0">
-          <Link
-            href={`/documents/${doc.id}`}
-            className="block truncate font-medium outline-none after:absolute after:inset-0 focus-visible:underline"
-          >
-            {doc.title}
-          </Link>
-          <p className="truncate text-xs text-muted-foreground md:hidden" suppressHydrationWarning>
-            {shared ? `Shared by ${personName(doc.owner)} · ${roleLabel(doc.role)}` : "Owned by you"} ·{" "}
-            {relativeTime(doc.updatedAt)}
+          <span className="flex min-w-0 items-center gap-2">
+            <Link
+              href={`/documents/${doc.id}`}
+              className="block truncate font-medium text-ink outline-none decoration-[var(--color-coral-deep)] underline-offset-2 after:absolute after:inset-0 hover:underline focus-visible:underline"
+            >
+              {doc.title}
+            </Link>
+            {shared && <AccessTag role={doc.role} />}
+          </span>
+          <p className="mt-0.5 flex min-w-0 gap-3 text-xs text-ink-3 md:hidden" suppressHydrationWarning>
+            <span className="truncate">{shared ? `Shared by ${personName(doc.owner)}` : "Owned by you"}</span>
+            <span className="shrink-0">{relativeTime(doc.updatedAt)}</span>
           </p>
-          {shared && (
-            <p className="hidden text-xs text-muted-foreground md:block">Shared with you · {roleLabel(doc.role)}</p>
-          )}
+          {shared && <p className="hidden text-xs text-ink-3 md:block">Shared with you</p>}
         </div>
       </div>
       <div className="hidden min-w-0 items-center gap-2 text-sm md:flex">
         <PersonAvatar person={doc.owner} size="sm" />
-        <span className="truncate text-muted-foreground">{isMine ? "You" : personName(doc.owner)}</span>
+        <span className="truncate text-ink-2">{isMine ? "You" : personName(doc.owner)}</span>
       </div>
       <time
         dateTime={doc.updatedAt}
         title={fullDate(doc.updatedAt)}
-        className="hidden text-sm text-muted-foreground md:block"
+        className="hidden text-sm text-ink-2 md:block"
         suppressHydrationWarning
       >
         {relativeTime(doc.updatedAt)}
@@ -244,7 +251,7 @@ function DocumentRow({
               variant="ghost"
               size="icon-sm"
               aria-label={`Actions for ${doc.title}`}
-              className="text-muted-foreground opacity-100 group-hover:opacity-100 data-[state=open]:opacity-100 md:opacity-0 md:focus-visible:opacity-100"
+              className="text-ink-3 opacity-100 group-hover:opacity-100 data-[state=open]:opacity-100 md:opacity-0 md:focus-visible:opacity-100"
             >
               <MoreHorizontal />
             </Button>
@@ -291,25 +298,25 @@ function EmptyState({
 }) {
   if (view === "shared") {
     return (
-      <div className="rounded-lg border border-dashed px-6 py-16 text-center">
-        <span className="mx-auto mb-3 flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
+      <div className="groove rounded-[var(--radius-card)] px-6 py-16 text-center">
+        <span className="stock-flat mx-auto mb-4 flex size-10 items-center justify-center rounded-full text-ink-2">
           <Users className="size-5" />
         </span>
-        <p className="text-sm font-medium">{title}</p>
-        <p className="mx-auto mt-1 max-w-xs text-sm text-muted-foreground">
+        <p className="text-sm font-medium text-ink">{title}</p>
+        <p className="mx-auto mt-1 max-w-xs text-sm text-ink-3">
           When a teammate shares a document with your email, it will appear here.
         </p>
       </div>
     );
   }
   return (
-    <div className="grid gap-6 rounded-lg border bg-card p-6 shadow-[var(--shadow-soft)] sm:p-8 md:grid-cols-2 md:items-center">
+    <div className="stock grid gap-8 rounded-[var(--radius-stock)] p-6 sm:p-10 md:grid-cols-2 md:items-center">
       <div>
-        <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
-        <p className="mt-1.5 max-w-sm text-sm text-muted-foreground">
+        <h2 className="text-xl text-ink">{title}</h2>
+        <p className="mt-2 max-w-sm text-sm text-ink-2">
           Start from a blank page, or bring in an existing Markdown or text file — formatting comes with it.
         </p>
-        <Button className="mt-5" onClick={onCreate} disabled={creating}>
+        <Button className="mt-6 h-10" onClick={onCreate} disabled={creating}>
           {creating ? <Loader2 className="animate-spin" /> : <Plus />}
           New blank document
         </Button>
@@ -350,7 +357,7 @@ function RenameDialog({ doc, onClose }: { doc: DocumentSummary | null; onClose: 
             <DialogTitle>Rename document</DialogTitle>
           </DialogHeader>
           <Input name="title" defaultValue={doc?.title} maxLength={200} autoFocus aria-label="Document title" aria-invalid={Boolean(error)} />
-          {error && <p className="text-xs text-destructive">{error}</p>}
+          {error && <p className="text-xs text-error">{error}</p>}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
               Cancel

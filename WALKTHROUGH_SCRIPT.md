@@ -5,7 +5,7 @@ Record the **deployed** app at 1440×900 or larger, with browser zoom at 110–1
 ---
 
 ### 0:00–0:30 · Introduction
-> "This is Ajaia Workspace — a focused document editor where you write, import and share documents with teammates. The interesting part isn't the editor itself, it's that persistence and permissions are genuinely enforced: formatting survives reloads, saves can't clobber each other, and sharing is enforced in the database. I'll show the product, then the engineering decisions."
+> "This is DraftVale — a calm document editor where you write, import and share documents with teammates. The interesting part isn't the editor itself, it's that persistence and permissions are genuinely enforced: formatting survives reloads, saves can't clobber each other, and sharing is enforced in the database. I'll show the product, then the engineering decisions."
 
 *Show: login page → sign in as the owner.*
 

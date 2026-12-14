@@ -70,10 +70,10 @@ export function SignupForm() {
   if (sentTo) {
     return (
       <div className="space-y-4" role="status">
-        <span className="flex size-10 items-center justify-center rounded-full bg-accent text-accent-foreground">
+        <span className="stock-flat flex size-10 items-center justify-center rounded-full text-ink-2">
           <MailCheck className="size-5" />
         </span>
-        <h1 className="text-2xl font-semibold tracking-tight">Check your inbox</h1>
+        <h1 className="text-[1.75rem] text-ink">Check your inbox</h1>
         <p className="text-sm text-muted-foreground">
           We sent a confirmation link to <span className="font-medium text-foreground">{sentTo}</span>. Open it to
           activate your account, then sign in.
@@ -88,12 +88,12 @@ export function SignupForm() {
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-5">
       <div className="space-y-1.5">
-        <h1 className="text-2xl font-semibold tracking-tight">Create your workspace</h1>
-        <p className="text-sm text-muted-foreground">Write, import and share documents with your team.</p>
+        <h1 className="text-[1.75rem] text-ink">Start writing in DraftVale</h1>
+        <p className="text-sm text-ink-2">Write, import and share documents with your team.</p>
       </div>
 
       {errors.form && (
-        <p role="alert" className="rounded-md border border-destructive/20 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+        <p role="alert" className="rounded-[var(--radius-input)] border border-error/30 bg-paper-2 px-3 py-2 text-sm text-error">
           {errors.form}
         </p>
       )}
@@ -107,7 +107,7 @@ export function SignupForm() {
           autoFocus
           aria-invalid={Boolean(errors.displayName)}
           aria-describedby={errors.displayName ? "displayName-error" : undefined}
-          className="h-10"
+          className="h-11"
         />
       </FormField>
       <FormField id="email" label="Work email" error={errors.email}>
@@ -120,7 +120,7 @@ export function SignupForm() {
           required
           aria-invalid={Boolean(errors.email)}
           aria-describedby={errors.email ? "email-error" : undefined}
-          className="h-10"
+          className="h-11"
         />
       </FormField>
       <FormField id="password" label="Password" error={errors.password} hint="At least 8 characters.">
@@ -131,11 +131,11 @@ export function SignupForm() {
           required
           aria-invalid={Boolean(errors.password)}
           aria-describedby={errors.password ? "password-error" : "password-hint"}
-          className="h-10"
+          className="h-11"
         />
       </FormField>
 
-      <Button type="submit" className="h-10 w-full" disabled={pending}>
+      <Button type="submit" className="h-11 w-full" disabled={pending}>
         {pending && <Loader2 className="animate-spin" />}
         {pending ? "Creating account…" : "Create account"}
       </Button>
