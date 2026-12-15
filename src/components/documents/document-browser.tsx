@@ -29,7 +29,8 @@ import { useCreateDocument } from "./use-create-document";
 import { api } from "@/lib/api/client";
 import { capabilitiesFor, roleLabel } from "@/lib/documents/permissions";
 import type { DocumentSummary } from "@/lib/documents/types";
-import { fullDate, personName, relativeTime } from "@/lib/format";
+import { personName } from "@/lib/format";
+import { RelativeTime } from "./relative-time";
 
 export type View = "all" | "mine" | "shared";
 
@@ -170,9 +171,9 @@ function RecentCard({ doc, index }: { doc: DocumentSummary; index: number }) {
         <span className="mt-auto line-clamp-3 text-[0.95rem] leading-snug font-medium text-ink decoration-[var(--color-coral-deep)] underline-offset-2 group-hover:underline">
           {doc.title}
         </span>
-        <span className="mt-2 flex items-center gap-2 text-xs text-ink-3" suppressHydrationWarning>
+        <span className="mt-2 flex items-center gap-2 text-xs text-ink-3">
           {shared && <PersonAvatar person={doc.owner} size="sm" />}
-          {relativeTime(doc.updatedAt)}
+          <RelativeTime iso={doc.updatedAt} />
         </span>
       </Link>
     </motion.li>
@@ -225,9 +226,9 @@ function DocumentRow({
             </Link>
             {shared && <AccessTag role={doc.role} />}
           </span>
-          <p className="mt-0.5 flex min-w-0 gap-3 text-xs text-ink-3 md:hidden" suppressHydrationWarning>
+          <p className="mt-0.5 flex min-w-0 gap-3 text-xs text-ink-3 md:hidden">
             <span className="truncate">{shared ? `Shared by ${personName(doc.owner)}` : "Owned by you"}</span>
-            <span className="shrink-0">{relativeTime(doc.updatedAt)}</span>
+            <RelativeTime iso={doc.updatedAt} className="shrink-0" />
           </p>
           {shared && <p className="hidden text-xs text-ink-3 md:block">Shared with you</p>}
         </div>
@@ -236,14 +237,7 @@ function DocumentRow({
         <PersonAvatar person={doc.owner} size="sm" />
         <span className="truncate text-ink-2">{isMine ? "You" : personName(doc.owner)}</span>
       </div>
-      <time
-        dateTime={doc.updatedAt}
-        title={fullDate(doc.updatedAt)}
-        className="hidden text-sm text-ink-2 md:block"
-        suppressHydrationWarning
-      >
-        {relativeTime(doc.updatedAt)}
-      </time>
+      <RelativeTime iso={doc.updatedAt} className="hidden text-sm text-ink-2 md:block" />
       <div className="relative z-10 flex justify-end">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
