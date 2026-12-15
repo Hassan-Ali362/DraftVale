@@ -70,12 +70,12 @@ export function ImportDropzone({ compact = false, onDone }: { compact?: boolean;
           void handleFile(e.dataTransfer.files[0]);
         }}
         className={cn(
-          "groove group flex flex-col items-center justify-center rounded-[var(--radius-card)] border border-dashed text-center transition-[border-color,background-color] duration-[var(--dur-short)]",
+          "group flex flex-col bg-paper items-center justify-center rounded-[var(--radius-card)] border border-dashed text-center transition-[border-color,background-color] duration-[var(--dur-short)]",
           compact ? "px-6 py-9" : "px-6 py-12",
-          dragging ? "border-ink bg-paper-3" : "border-rule-2 hover:border-ink-3",
+          dragging ? "border-blue bg-blue-tint" : "border-rule-2 hover:border-blue/60 hover:bg-blue-tint",
         )}
       >
-        <span className="stock-flat mb-3 flex size-10 items-center justify-center rounded-full text-ink-2">
+        <span className="mb-3 flex size-11 items-center justify-center rounded-full bg-blue-soft text-blue">
           {busyName ? <Loader2 className="size-5 animate-spin" /> : <FileUp className="size-5" />}
         </span>
         <p className="text-sm font-medium text-ink">
@@ -122,7 +122,7 @@ export function ImportButton({ className }: { className?: string }) {
   return (
     <>
       <Button variant="outline" className={className} onClick={() => setOpen(true)}>
-        <Upload />
+        <Upload className="size-[18px]" />
         Import
       </Button>
       <ImportDialog open={open} onOpenChange={setOpen} />

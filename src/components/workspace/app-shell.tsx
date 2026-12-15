@@ -1,10 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Clock3, FileText, Loader2, LogOut, Menu, Plus, Upload, Users, X } from "lucide-react";
+import { ChevronDown, LogOut, Search, X } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,164 +13,138 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ImportDialog } from "@/components/documents/import-dialog";
-import { useCreateDocument } from "@/components/documents/use-create-document";
 import { PersonAvatar } from "./person-avatar";
 import { personName } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { CurrentUser } from "@/lib/session";
 
-const NAV = [
-  { view: "all", label: "All documents", icon: Clock3 },
-  { view: "mine", label: "My documents", icon: FileText },
-  { view: "shared", label: "Shared with me", icon: Users },
-] as const;
+/** The header search filters the document list rendered below it. */
+const SearchContext = createContext<{ query: string; setQuery: (q: string) => void }>({
+  query: "",
+  setQuery: () => {},
+});
+export const useDocumentSearch = () => useContext(SearchContext);
 
-function SidebarContent({ user, onNavigate }: { user: CurrentUser; onNavigate?: () => void }) {
-  const params = useSearchParams();
-  const pathname = usePathname();
-  const active = pathname === "/documents" ? (params.get("view") ?? "all") : null;
-  const { create, creating } = useCreateDocument();
-  const [importOpen, setImportOpen] = useState(false);
+const noSubscribe = () => () => {};
+/** Platform is only known in the browser; the server renders the Ctrl variant. */
+function useIsMac() {
+  return useSyncExternalStore(noSubscribe, () => /Mac|iPhone|iPad/.test(navigator.platform), () => false);
+}
 
+function SearchField({ inputRef, className, autoFocus }: { inputRef?: React.Ref<HTMLInputElement>; className?: string; autoFocus?: boolean }) {
+  const { query, setQuery } = useDocumentSearch();
+  const isMac = useIsMac();
   return (
-    <div className="flex h-full flex-col">
-      <div className="flex h-16 items-center px-5">
-        <Link href="/documents" onClick={onNavigate} className="rounded-md" aria-label="DraftVale home">
-          <Logo />
-        </Link>
-      </div>
-
-      <div className="space-y-1.5 px-3 pt-1">
-        <Button className="h-10 w-full justify-start" onClick={() => create()} disabled={creating}>
-          {creating ? <Loader2 className="animate-spin" /> : <Plus />}
-          New document
-        </Button>
-        <Button variant="ghost" className="h-9 w-full justify-start text-ink-2" onClick={() => setImportOpen(true)}>
-          <Upload />
-          Import file
-        </Button>
-      </div>
-
-      <nav aria-label="Documents" className="mt-6 px-3">
-        <p className="px-2.5 pb-2 text-xs font-medium text-ink-3">Library</p>
-        <ul className="space-y-0.5">
-          {NAV.map(({ view, label, icon: Icon }) => {
-            const isActive = active === view;
-            return (
-              <li key={view}>
-                <Link
-                  href={view === "all" ? "/documents" : `/documents?view=${view}`}
-                  onClick={onNavigate}
-                  aria-current={isActive ? "page" : undefined}
-                  className={cn(
-                    "flex h-9 items-center gap-2.5 rounded-[var(--radius-input)] px-2.5 text-sm transition-[background-color,color,box-shadow] duration-[var(--dur-micro)]",
-                    isActive
-                      ? "stock-flat font-medium text-ink"
-                      : "text-ink-2 hover:bg-paper-2/70 hover:text-ink",
-                  )}
-                >
-                  <Icon className="size-4" />
-                  {label}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
-
-      <div className="mt-auto border-t border-rule p-3">
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button className="flex w-full items-center gap-2.5 rounded-[var(--radius-input)] p-2 text-left transition-colors duration-[var(--dur-micro)] hover:bg-paper-2/70">
-              <PersonAvatar person={user} />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium">{personName(user)}</span>
-                <span className="block truncate text-xs text-ink-3">{user.email}</span>
-              </span>
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" side="top" className="w-56">
-            <DropdownMenuLabel className="truncate font-normal text-muted-foreground">{user.email}</DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <form action="/auth/signout" method="post">
-              <DropdownMenuItem asChild>
-                <button type="submit" className="w-full">
-                  <LogOut />
-                  Sign out
-                </button>
-              </DropdownMenuItem>
-            </form>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
-      <ImportDialog open={importOpen} onOpenChange={setImportOpen} />
+    <div className={cn("relative", className)}>
+      <Search
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/2 left-3.5 size-[18px] -translate-y-1/2 text-ink-3"
+        strokeWidth={1.75}
+      />
+      <input
+        ref={inputRef}
+        type="search"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        onKeyDown={(e) => e.key === "Escape" && (setQuery(""), e.currentTarget.blur())}
+        placeholder="Search by title or owner"
+        aria-label="Search documents"
+        autoFocus={autoFocus}
+        className="h-10 w-full rounded-[var(--radius-input)] border border-rule-2 bg-cotton pr-16 pl-10 text-sm text-ink transition-[border-color,box-shadow] duration-[var(--dur-micro)] outline-none placeholder:text-[#7d879a] hover:border-[#b9c2d0] focus-visible:border-blue focus-visible:shadow-[0_0_0_3px_rgb(49_87_223/0.15)] [&::-webkit-search-cancel-button]:hidden"
+      />
+      <kbd className="kbd pointer-events-none absolute top-1/2 right-2.5 hidden -translate-y-1/2 sm:inline-flex" aria-hidden="true">
+        {isMac ? "⌘" : "Ctrl"} K
+      </kbd>
     </div>
   );
 }
 
-export function AppShell({ user, children }: { user: CurrentUser; children: React.ReactNode }) {
-  const [open, setOpen] = useState(false);
-  const reduce = useReducedMotion();
+function UserMenu({ user }: { user: CurrentUser }) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          className="flex items-center gap-2.5 rounded-full p-1 transition-colors duration-[var(--dur-micro)] hover:bg-paper-2 focus-visible:outline-2 focus-visible:outline-[var(--color-focus)] sm:rounded-[var(--radius-button)] sm:py-1 sm:pr-2.5 sm:pl-1"
+          aria-label={`Account: ${personName(user)}`}
+        >
+          <PersonAvatar person={user} className="size-9 text-[0.8125rem]" />
+          <span className="hidden max-w-[10rem] truncate text-[0.9375rem] font-medium text-ink md:block">
+            {personName(user)}
+          </span>
+          <ChevronDown className="hidden size-4 text-ink-3 md:block" />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-60">
+        <DropdownMenuLabel className="font-normal">
+          <span className="block truncate text-sm font-medium text-ink">{personName(user)}</span>
+          <span className="block truncate text-xs text-ink-3">{user.email}</span>
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <form action="/auth/signout" method="post">
+          <DropdownMenuItem asChild>
+            <button type="submit" className="w-full">
+              <LogOut />
+              Sign out
+            </button>
+          </DropdownMenuItem>
+        </form>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
 
+export function AppShell({ user, children }: { user: CurrentUser; children: React.ReactNode }) {
+  const [query, setQuery] = useState("");
+  const [mobileSearch, setMobileSearch] = useState(false);
+  const desktopSearch = useRef<HTMLInputElement>(null);
+
+  // Ctrl/Cmd+K jumps to search.
   useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        if (window.matchMedia("(min-width: 768px)").matches) desktopSearch.current?.focus();
+        else setMobileSearch(true);
+      }
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+  }, []);
 
   return (
-    <div className="flex min-h-dvh">
-      <aside className="desk sticky top-0 hidden h-dvh w-64 shrink-0 border-r border-rule lg:block">
-        <SidebarContent user={user} />
-      </aside>
-
-      <AnimatePresence>
-        {open && (
-          <>
-            <motion.div
-              className="fixed inset-0 z-40 bg-[oklch(var(--deep)/0.25)] lg:hidden"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setOpen(false)}
-            />
-            <motion.aside
-              role="dialog"
-              aria-modal="true"
-              aria-label="Navigation"
-              className="desk fixed inset-y-0 left-0 z-50 w-72 border-r border-rule shadow-[var(--cast-stock-lift)] lg:hidden"
-              initial={reduce ? { opacity: 0 } : { x: "-100%" }}
-              animate={reduce ? { opacity: 1 } : { x: 0 }}
-              exit={reduce ? { opacity: 0 } : { x: "-100%" }}
-              transition={{ type: "spring", stiffness: 420, damping: 40 }}
-            >
+    <SearchContext.Provider value={{ query, setQuery }}>
+      <div className="flex min-h-dvh flex-col">
+        <header className="sticky top-0 z-30 border-b border-rule bg-cotton">
+          <div className="mx-auto grid h-16 max-w-[90rem] grid-cols-[1fr_auto] items-center gap-4 px-4 sm:px-6 md:h-[4.5rem] md:grid-cols-[1fr_minmax(0,28rem)_1fr] lg:px-12">
+            <Link href="/documents" className="justify-self-start rounded-lg" aria-label="DraftVale home">
+              <Logo />
+            </Link>
+            <SearchField inputRef={desktopSearch} className="hidden md:block" />
+            <div className="flex items-center justify-self-end gap-1">
               <Button
                 variant="ghost"
                 size="icon"
-                className="absolute top-3 right-3"
-                onClick={() => setOpen(false)}
-                aria-label="Close navigation"
-                autoFocus
+                className="md:hidden"
+                aria-label={mobileSearch ? "Close search" : "Search documents"}
+                aria-expanded={mobileSearch}
+                onClick={() => {
+                  setMobileSearch((v) => !v);
+                  if (mobileSearch) setQuery("");
+                }}
               >
-                <X />
+                {mobileSearch ? <X className="size-5" /> : <Search className="size-5" strokeWidth={1.75} />}
               </Button>
-              <SidebarContent user={user} onNavigate={() => setOpen(false)} />
-            </motion.aside>
-          </>
-        )}
-      </AnimatePresence>
-
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="desk sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-rule px-4 lg:hidden">
-          <Button variant="ghost" size="icon" onClick={() => setOpen(true)} aria-label="Open navigation">
-            <Menu />
-          </Button>
-          <Logo />
+              <UserMenu user={user} />
+            </div>
+          </div>
+          {mobileSearch && (
+            <div className="border-t border-rule px-4 py-3 md:hidden">
+              <SearchField autoFocus />
+            </div>
+          )}
         </header>
         {children}
       </div>
-    </div>
+    </SearchContext.Provider>
   );
 }

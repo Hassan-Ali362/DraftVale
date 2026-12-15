@@ -17,14 +17,15 @@
 
 | | |
 | --- | --- |
-| ![Sign in](docs/screenshots/01-login.png) | ![Dashboard](docs/screenshots/02-dashboard.png) |
+| ![Sign in](docs/screenshots/01-login.png) | ![Create account](docs/screenshots/01b-signup.png) |
+| ![Dashboard](docs/screenshots/02-dashboard.png) | ![Mobile dashboard](docs/screenshots/09-mobile-dashboard.png) |
 | ![Editor](docs/screenshots/03-editor.png) | ![Share dialog](docs/screenshots/04-share-dialog.png) |
 | ![Shared with me](docs/screenshots/05-shared-with-me.png) | ![Viewer](docs/screenshots/06-viewer.png) |
 | ![Import](docs/screenshots/07-import-dialog.png) | ![Mobile editor](docs/screenshots/11-mobile-editor.png) |
 
 ### Before and after the redesign
 
-The first version shipped with a plain shadcn theme (commit `665e942`). The current version is the DraftVale redesign: same features, same tests, new visual system.
+The first version shipped with a plain shadcn theme (commit `665e942`). The current version follows the approved DraftVale mockups: same features, same tests, new visual system.
 
 | Before | After |
 | --- | --- |
@@ -34,7 +35,7 @@ The first version shipped with a plain shadcn theme (commit `665e942`). The curr
 
 ## Test results
 
-Run locally on 2026-12-15, after the DraftVale redesign, against the live Supabase project and a production build (`next build && next start`):
+Run locally on 2026-12-15, after the redesign to the approved mockups, against the live Supabase project and a production build (`next build && next start`):
 
 | Check | Result |
 | --- | --- |

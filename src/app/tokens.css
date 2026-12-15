@@ -1,49 +1,80 @@
+/*
+ * DraftVale design tokens (blue system).
+ * Token names are shared with every component; values follow the approved
+ * mockups: white surfaces on a cool page, one blue for action and selection.
+ */
 @theme static {
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-md: 1rem;
-  --text-lg: 1.2rem;
-  --text-xl: 1.44rem;
-  --text-2xl: 1.728rem;
-  --text-3xl: 2.074rem;
-  --text-display-s: 1.44rem;
-  --text-display: 1.728rem;
-  --text-section: 1.2rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 1.875rem;
+  --text-3xl: 2.25rem;
+  --text-display: 2.125rem;
+  --text-section: 1.125rem;
   --text-title: 1rem;
   --text-lead: 1rem;
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --color-error: oklch(52% 0.19 27);
-  --color-success: oklch(50% 0.12 150);
-  --color-paper: oklch(97% 0.006 55);
-  --color-paper-2: oklch(94.5% 0.007 55);
-  --color-paper-3: oklch(91.5% 0.009 55);
-  --color-ink: oklch(21% 0.012 38);
-  --color-ink-2: oklch(29% 0.013 40);
-  --color-ink-3: oklch(47% 0.013 45);
-  --color-rule: oklch(87% 0.009 55);
-  --color-rule-2: oklch(81% 0.011 55);
-  --color-coral: oklch(74% 0.125 30);
-  --color-coral-ink: oklch(21% 0.012 38);
-  --color-coral-deep: oklch(54% 0.165 29);
-  --color-focus: oklch(54% 0.17 30);
-  --color-cotton: oklch(98.8% 0.0045 80);
-  --color-desk: oklch(94.3% 0.008 64);
-  --color-print: oklch(23% 0.012 38);
-  --color-board: oklch(22% 0.011 40);
-  --color-board-type: oklch(96.5% 0.006 70);
-  --color-paid: oklch(55.5% 0.15 33);
-  --font-display: "General Sans", ui-sans-serif, system-ui, sans-serif;
+
+  /* Palette */
+  --color-blue: #3157df;
+  --color-blue-button: #365ff1;
+  --color-blue-hover: #2a4fd6;
+  --color-blue-soft: #eaf0ff;
+  --color-blue-tint: #f4f7ff;
+  --color-error: #c4362b;
+  --color-error-soft: #fdf0ee;
+  --color-success: #21614f;
+
+  /* Surfaces and text (names kept from the first theme) */
+  --color-paper: #fafbfd; /* page */
+  --color-paper-2: #f3f5f9; /* hover, wells */
+  --color-paper-3: #eaeef4;
+  --color-cotton: #ffffff; /* cards */
+  --color-desk: #f1f4f9; /* editor surround */
+  --color-ink: #151e32;
+  --color-ink-2: #313c52;
+  --color-ink-3: #59657a;
+  --color-print: #232d42; /* document body text */
+  --color-rule: #e2e6ed;
+  --color-rule-2: #cbd2dd; /* input borders */
+  --color-board: #365ff1; /* primary button */
+  --color-board-type: #ffffff;
+  --color-coral: #3157df;
+  --color-coral-ink: #ffffff;
+  --color-coral-deep: #3157df;
+  --color-focus: #3157df;
+  --color-paid: #59657a; /* settled "Saved" text */
+
+  /* Person and file tones */
+  --color-tone-navy: #1f2f6b;
+  --color-tone-navy-ink: #ffffff;
+  --color-tone-peach: #fde8e1;
+  --color-tone-peach-ink: #b4472a;
+  --color-tone-mint: #ddf3ea;
+  --color-tone-mint-ink: #1f6b4f;
+  --color-tone-lilac: #efe8fd;
+  --color-tone-lilac-ink: #6a43c7;
+  --color-tone-sky: #e6edff;
+  --color-tone-sky-ink: #3157df;
+
+  --font-display: var(--font-geist-sans), "Geist", ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--font-display);
-  --font-outlier: "Geist Mono", ui-monospace, monospace;
-  --radius-card: 8px;
-  --radius-input: 6px;
+  --font-outlier: var(--font-geist-mono), "Geist Mono", ui-monospace, monospace;
+
+  --radius-input: 10px;
+  --radius-button: 10px;
+  --radius-card: 14px;
+  --radius-panel: 16px;
+  --radius-auth: 24px;
   --radius-pill: 999px;
-  --radius-stock: 8px;
-  --shadow-card: 0 1px 2px oklch(20% 0.01 35 / 0.05);
-  --tracking-display: -0.03em;
+  --radius-stock: 10px;
+  --tracking-display: -0.025em;
 }
+
 :root {
   color-scheme: light;
   --space-3xs: 2px;
@@ -55,35 +86,31 @@
   --space-xl: 40px;
   --space-2xl: 64px;
   --space-3xl: 96px;
-  --space-4xl: 144px;
-  --dur-micro: 120ms;
-  --dur-short: 220ms;
-  --dur-long: 420ms;
-  --container: 1440px;
-  --gutter: 64px;
-  --gap-columns: 32px;
-  --section-gap-s: 120px;
-  --section-gap: 144px;
-  --section-gap-l: 176px;
-  --z-base: 1;
-  --z-raised: 10;
+  --dur-micro: 150ms;
+  --dur-short: 200ms;
+  --dur-long: 320ms;
+  --container: 72rem;
+  --gutter: 32px;
   --z-dropdown: 100;
   --z-sticky: 200;
-  --z-sticky-nav: 300;
   --z-modal: 400;
   --z-toast: 500;
-  --z-tooltip: 600;
-  --tex-cotton: url("/textures/cotton.svg");
-  --tex-desk: url("/textures/felt.svg");
-  --shade: 32% 0.03 50;
-  --lit: 100% 0.005 80;
-  --deep: 7% 0.01 40;
-  --rule-hair: 1px;
-  --edge-stock: inset 0 1px 0 oklch(var(--lit) / 0.9), inset 0 -1px 0 oklch(var(--shade) / 0.07), 0 0 0 0.5px oklch(var(--shade) / 0.22), 0 1px 0 oklch(var(--shade) / 0.12);
-  --cast-stock: 6px 5px 10px -6px oklch(var(--shade) / 0.3);
-  --cast-stock-lift: 12px 10px 18px -8px oklch(var(--shade) / 0.3);
-  --press-groove: inset 1px 1.5px 2px oklch(var(--shade) / 0.16), inset -1px -1px 0 oklch(var(--lit) / 0.9), 0 0 0 0.5px oklch(var(--shade) / 0.2);
-  --display-weight: 600;
+
+  /* Shadow building blocks (rgb of ink #151e32) */
+  --shade: 21 30 50;
+  --deep: 21 30 50;
+  --edge-stock: 0 0 0 1px var(--color-rule);
+  --cast-stock: 0 1px 2px rgb(var(--shade) / 0.04), 0 2px 8px rgb(var(--shade) / 0.04);
+  --cast-stock-lift: 0 2px 4px rgb(var(--shade) / 0.05), 0 10px 24px rgb(var(--shade) / 0.08);
+  --cast-float: 0 1px 2px rgb(var(--shade) / 0.05), 0 8px 24px rgb(var(--shade) / 0.08);
+  --cast-auth: 0 1px 2px rgb(var(--shade) / 0.04), 0 24px 60px rgb(49 87 223 / 0.12);
+  --cast-button: 0 1px 2px rgb(var(--shade) / 0.12), inset 0 1px 0 rgb(255 255 255 / 0.14);
+  --press-groove: inset 0 0 0 1px var(--color-rule);
+  --display-weight: 640;
 }
-@media (max-width: 60rem) { :root { --gutter: 24px; --section-gap-s: 80px; --section-gap: 96px; --section-gap-l: 120px; } }
-@media (max-width: 40rem) { :root { --gutter: 16px; --section-gap-s: 56px; --section-gap: 72px; --section-gap-l: 96px; --gap-columns: 16px; } }
+
+@media (max-width: 40rem) {
+  :root {
+    --gutter: 16px;
+  }
+}

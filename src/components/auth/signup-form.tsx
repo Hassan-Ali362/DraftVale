@@ -3,12 +3,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Loader2, MailCheck } from "lucide-react";
+import { Loader2, Mail, MailCheck, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { createClient } from "@/lib/supabase/client";
 import { signupSchema } from "@/lib/documents/schema";
-import { FormField } from "./form-field";
+import { FormField, IconInput } from "./form-field";
 import { PasswordInput } from "./password-input";
 
 type Field = "displayName" | "email" | "password";
@@ -70,15 +69,15 @@ export function SignupForm() {
   if (sentTo) {
     return (
       <div className="space-y-4" role="status">
-        <span className="stock-flat flex size-10 items-center justify-center rounded-full text-ink-2">
-          <MailCheck className="size-5" />
+        <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-blue-soft text-blue">
+          <MailCheck className="size-6" />
         </span>
-        <h1 className="text-[1.75rem] text-ink">Check your inbox</h1>
-        <p className="text-sm text-muted-foreground">
-          We sent a confirmation link to <span className="font-medium text-foreground">{sentTo}</span>. Open it to
+        <h1 className="mx-auto max-w-none text-center text-[2rem] leading-[1.15] font-[640] tracking-[-0.03em] text-ink sm:text-[2.125rem]">Check your inbox</h1>
+        <p className="text-center text-[0.9375rem] text-ink-3">
+          We sent a confirmation link to <span className="font-medium text-ink">{sentTo}</span>. Open it to
           activate your account, then sign in.
         </p>
-        <Button asChild variant="outline" className="h-10 w-full">
+        <Button asChild variant="outline" size="lg" className="h-12 w-full">
           <Link href="/login">Back to sign in</Link>
         </Button>
       </div>
@@ -86,20 +85,22 @@ export function SignupForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-5">
-      <div className="space-y-1.5">
-        <h1 className="text-[1.75rem] text-ink">Start writing in DraftVale</h1>
-        <p className="text-sm text-ink-2">Write, import and share documents with your team.</p>
+    <form onSubmit={onSubmit} noValidate className="space-y-6">
+      <div className="space-y-2.5">
+        <h1 className="mx-auto max-w-none text-center text-[2rem] leading-[1.15] font-[640] tracking-[-0.03em] text-ink sm:text-[2.125rem]">Create your account</h1>
+        <p className="text-center text-[0.9375rem] text-ink-3">Write and share drafts with your team.</p>
       </div>
 
       {errors.form && (
-        <p role="alert" className="rounded-[var(--radius-input)] border border-error/30 bg-paper-2 px-3 py-2 text-sm text-error">
+        <p role="alert" className="rounded-[var(--radius-input)] border border-error/20 bg-error-soft px-3.5 py-2.5 text-sm text-error">
           {errors.form}
         </p>
       )}
 
-      <FormField id="displayName" label="Name" error={errors.displayName}>
-        <Input
+      <FormField id="displayName" label="Full name" error={errors.displayName}>
+        <IconInput
+          icon={User}
+          placeholder="Your full name"
           id="displayName"
           name="displayName"
           autoComplete="name"
@@ -107,11 +108,12 @@ export function SignupForm() {
           autoFocus
           aria-invalid={Boolean(errors.displayName)}
           aria-describedby={errors.displayName ? "displayName-error" : undefined}
-          className="h-11"
         />
       </FormField>
-      <FormField id="email" label="Work email" error={errors.email}>
-        <Input
+      <FormField id="email" label="Email address" error={errors.email}>
+        <IconInput
+          icon={Mail}
+          placeholder="you@company.com"
           id="email"
           name="email"
           type="email"
@@ -120,29 +122,28 @@ export function SignupForm() {
           required
           aria-invalid={Boolean(errors.email)}
           aria-describedby={errors.email ? "email-error" : undefined}
-          className="h-11"
         />
       </FormField>
-      <FormField id="password" label="Password" error={errors.password} hint="At least 8 characters.">
+      <FormField id="password" label="Password" error={errors.password} hint="At least 8 characters">
         <PasswordInput
           id="password"
           name="password"
           autoComplete="new-password"
           required
           aria-invalid={Boolean(errors.password)}
-          aria-describedby={errors.password ? "password-error" : "password-hint"}
-          className="h-11"
+          placeholder="Create a password"
+          aria-describedby={errors.password ? "password-error password-hint" : "password-hint"}
         />
       </FormField>
 
-      <Button type="submit" className="h-11 w-full" disabled={pending}>
+      <Button type="submit" size="lg" className="h-12 w-full text-base" disabled={pending}>
         {pending && <Loader2 className="animate-spin" />}
         {pending ? "Creating account…" : "Create account"}
       </Button>
 
-      <p className="text-center text-sm text-muted-foreground">
+      <p className="text-center text-[0.9375rem] text-ink-3">
         Already have an account?{" "}
-        <Link href="/login" className="font-medium text-foreground underline-offset-4 hover:underline">
+        <Link href="/login" className="ml-1 rounded font-semibold text-blue underline-offset-4 hover:underline">
           Sign in
         </Link>
       </p>

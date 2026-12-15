@@ -55,6 +55,20 @@ Problems found and fixed during the redesign:
 5. **Mobile toolbar buttons shrank** below their touch size. They are now fixed-size and the toolbar scrolls.
 6. **Screenshots captured mid-animation.** Documentation screenshots now disable animations, so they show the settled UI.
 
+## Redesign from approved mockups
+
+I then supplied eight mockups (sign-in, sign-up, dashboard and editor, each at desktop and mobile size) with a written spec, and asked for the interface to match them. The AI read the mockups, replaced the design tokens with the specified blue system, and rebuilt the auth card, the top-bar dashboard and the editor with its share panel. Rename, delete, import, autosave and the sharing calls were kept, and no API changed.
+
+Where the mockups and the written spec disagreed, it followed the spec and said so. The sign-in mockups use a dark navy background, but the spec asks for solid pale blue on both auth pages, so both use pale blue.
+
+Problems found by screenshots and tests, and fixed:
+
+1. **Tablet table.** At 768 px the fixed Owner, Access and Last edited columns squeezed the name column to zero, so titles vanished. The overflow check passed because nothing overflowed. The full table now starts at 1024 px with compact rows below, and the E2E suite asserts that titles stay readable at every width.
+2. **Heading broke mid-word on phones** ("Document / s"), because the base heading style allows word breaking. Fixed.
+3. **Duplicate toolbars.** The responsive toolbar first rendered both layouts and hid one with CSS. That would have shown the phone bar twice, and given the read-only notice two copies with the same text. The toolbar now takes an explicit variant.
+4. **A test bug, not an app bug.** A Playwright `filter({ has })` locator was scoped to the region a second time and found nothing. The row did show "Can view". The locator was corrected.
+5. **Dev-server crash.** Next's dev bundler (Turbopack) panicked with a stale-cache error during hot reload. Verification moved to a production build, which is also what the checks had always used.
+
 ## How generated code was reviewed and verified
 
 - **Static checks:** `tsc --noEmit`, ESLint and `next build` run after each major change.

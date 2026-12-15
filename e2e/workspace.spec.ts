@@ -27,6 +27,9 @@ test("signed-out users are redirected and the API rejects them", async ({ page, 
   await page.goto("/documents");
   await expect(page).toHaveURL(/\/login\?next=%2Fdocuments/);
   await page.screenshot({ path: shots("01-login"), animations: "disabled" });
+  await page.goto("/signup");
+  await expect(page.getByRole("heading", { name: "Create your account" })).toBeVisible();
+  await page.screenshot({ path: shots("01b-signup"), animations: "disabled" });
 
   const res = await request.get("/api/documents");
   expect(res.status()).toBe(401);
@@ -80,7 +83,7 @@ test("create, rename, format, persist, share, permissions and revoke", async ({ 
   await expect(a.locator(".dv-prose u")).toHaveText(" (md + txt)");
 
   // 7. A shares with B as a viewer
-  await a.getByRole("button", { name: "Share" }).click();
+  await a.getByRole("button", { name: "Share", exact: true }).click();
   const dialog = a.getByRole("dialog");
   await dialog.getByLabel("Email address").fill(collaborator.email);
   await dialog.getByLabel("Permission for new person").click();
@@ -91,7 +94,7 @@ test("create, rename, format, persist, share, permissions and revoke", async ({ 
   await a.keyboard.press("Escape");
 
   // Sharing with an unknown email is rejected with a clear message
-  await a.getByRole("button", { name: "Share" }).click();
+  await a.getByRole("button", { name: "Share", exact: true }).click();
   await dialog.getByLabel("Email address").fill("nobody-here@example.com");
   await dialog.getByRole("button", { name: "Invite" }).click();
   await expect(dialog.getByRole("alert")).toContainText("No DraftVale account");
@@ -101,10 +104,13 @@ test("create, rename, format, persist, share, permissions and revoke", async ({ 
   const b = await newPage(browser);
   await signIn(b, collaborator);
   await b.goto("/documents?view=shared");
-  const sharedLink = b.getByRole("link", { name: "Quarterly planning notes" });
+  const sharedList = b.getByRole("region", { name: "Shared with me" });
+  const sharedLink = sharedList.getByRole("link", { name: "Quarterly planning notes" });
   await expect(sharedLink).toBeVisible();
-  const sharedRow = b.getByRole("listitem").filter({ has: sharedLink });
-  await expect(sharedRow.getByText("Shared with you")).toBeVisible();
+  // `has` is evaluated inside each list item, so it names the link alone.
+  const sharedRow = sharedList
+    .getByRole("listitem")
+    .filter({ has: b.getByRole("link", { name: "Quarterly planning notes" }) });
   await expect(sharedRow.getByText("Can view", { exact: true })).toBeVisible();
   await b.screenshot({ path: shots("05-shared-with-me"), animations: "disabled" });
   await sharedLink.click();
@@ -112,7 +118,7 @@ test("create, rename, format, persist, share, permissions and revoke", async ({ 
   await expect(b.locator(".dv-prose")).toHaveAttribute("contenteditable", "false");
   await expect(b.getByText(/View only/)).toBeVisible();
   await expect(b.getByLabel("Document title")).toHaveCount(0);
-  await expect(b.getByRole("button", { name: "Share" })).toHaveCount(0);
+  await expect(b.getByRole("button", { name: "Share", exact: true })).toHaveCount(0);
   await b.screenshot({ path: shots("06-viewer"), animations: "disabled" });
   // Interacting with a read-only document never triggers a save attempt.
   await b.locator(".dv-prose h1").click();
@@ -141,7 +147,7 @@ test("create, rename, format, persist, share, permissions and revoke", async ({ 
   expect(viewerShare).toBe(403);
 
   // 11. A upgrades B to editor; B edits
-  await a.getByRole("button", { name: "Share" }).click();
+  await a.getByRole("button", { name: "Share", exact: true }).click();
   await dialog.getByLabel(`Permission for ${collaborator.name}`).click();
   await a.getByRole("option", { name: "Can edit" }).click();
   await expect(dialog.getByLabel(`Permission for ${collaborator.name}`)).toContainText("Can edit");
@@ -155,13 +161,13 @@ test("create, rename, format, persist, share, permissions and revoke", async ({ 
   await b.keyboard.type("Added by the collaborator.");
   await waitForSaved(b);
   // Editors still cannot manage sharing
-  await expect(b.getByRole("button", { name: "Share" })).toHaveCount(0);
+  await expect(b.getByRole("button", { name: "Share", exact: true })).toHaveCount(0);
 
   await a.reload();
   await expect(a.locator(".dv-prose")).toContainText("Added by the collaborator.");
 
   // 12–13. A revokes access; B can no longer open it or call the API
-  await a.getByRole("button", { name: "Share" }).click();
+  await a.getByRole("button", { name: "Share", exact: true }).click();
   await dialog.getByRole("button", { name: `Remove access for ${collaborator.name}` }).click();
   await expect(dialog.getByText("Only you can see this document.")).toBeVisible();
   await a.keyboard.press("Escape");
@@ -186,7 +192,7 @@ test("import a markdown file and reject unsupported files", async ({ page }) => 
     if (m.type() === "error" && !m.text().startsWith("Failed to load resource")) errors.push(m.text());
   });
   await signIn(page, owner);
-  await page.getByRole("button", { name: "Import file" }).click();
+  await page.getByRole("button", { name: "Import", exact: true }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByText("Markdown (.md) or plain text (.txt), up to 1 MB")).toBeVisible();
   await page.screenshot({ path: shots("07-import-dialog"), animations: "disabled" });
@@ -222,29 +228,63 @@ test("responsive layouts", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const page = await context.newPage();
   await signIn(page, owner);
-  await expect(page.getByRole("button", { name: "Open navigation" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "All documents" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Documents" })).toBeVisible();
   await page.screenshot({ path: shots("09-mobile-dashboard"), animations: "disabled" });
-  await page.getByRole("button", { name: "Open navigation" }).click();
-  const drawer = page.getByRole("dialog", { name: "Navigation" });
-  await expect(drawer).toBeVisible();
-  // Wait for the slide-in to settle before capturing, then check it is fully on screen.
-  await page.waitForTimeout(600);
-  expect((await drawer.boundingBox())?.x).toBe(0);
-  await page.screenshot({ path: shots("10-mobile-nav"), animations: "disabled" });
-  await page.keyboard.press("Escape");
-  await page.getByRole("link", { name: "launch brief" }).first().click();
+
+  // Search opens under the header on phones and filters the list
+  await page.getByRole("button", { name: "Search documents" }).click();
+  const search = page.getByRole("searchbox", { name: "Search documents" });
+  await expect(search).toBeVisible();
+  await search.fill("launch");
+  const list = page.getByRole("region", { name: "All documents" });
+  await expect(list.getByRole("link", { name: "launch brief" })).toBeVisible();
+  await expect(list.getByRole("link", { name: "Quarterly planning notes" })).toHaveCount(0);
+  await page.screenshot({ path: shots("10-mobile-search"), animations: "disabled" });
+
+  await list.getByRole("link", { name: "launch brief" }).click();
   await expect(page.locator(".dv-prose h1")).toBeVisible();
-  // No horizontal overflow on mobile
+  await expect(page.getByRole("toolbar", { name: "Formatting" })).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(1);
   await page.screenshot({ path: shots("11-mobile-editor"), animations: "disabled" });
   await context.close();
 
-  const tablet = await browser.newPage({ viewport: { width: 820, height: 1180 } });
-  await signIn(tablet, owner);
-  await expect(tablet.getByRole("heading", { name: "All documents" })).toBeVisible();
-  const tabletOverflow = await tablet.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  expect(tabletOverflow).toBeLessThanOrEqual(1);
-  await tablet.screenshot({ path: shots("12-tablet-dashboard"), animations: "disabled" });
+  // Every target width: no horizontal overflow on the dashboard or in the editor
+  const wide = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const errors: string[] = [];
+  wide.on("pageerror", (e) => errors.push(e.message));
+  wide.on("console", (m) => {
+    if (m.type() === "error" && !m.text().startsWith("Failed to load resource")) errors.push(m.text());
+  });
+  await signIn(wide, owner);
+  const docHref = await wide
+    .getByRole("region", { name: "All documents" })
+    .getByRole("link", { name: "launch brief" })
+    .getAttribute("href");
+  for (const width of [1440, 1280, 1024, 768, 390, 375]) {
+    await wide.setViewportSize({ width, height: width < 600 ? 812 : 900 });
+    for (const url of ["/documents", docHref!]) {
+      await wide.goto(url);
+      await expect(wide.locator(url === "/documents" ? "h1" : ".dv-prose"), `${url} at ${width}px`).toBeVisible();
+      const extra = await wide.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(extra, `horizontal overflow at ${width}px on ${url}`).toBeLessThanOrEqual(1);
+      if (url === "/documents") {
+        // Titles must stay readable, not squeezed out by the other columns.
+        const titleLink = wide.getByRole("region", { name: "All documents" }).getByRole("link", { name: "launch brief" });
+        const box = await titleLink.boundingBox();
+        expect(box?.width ?? 0, `title width at ${width}px`).toBeGreaterThan(60);
+      }
+    }
+    if (width === 1440) {
+      await wide.goto("/documents");
+      await wide.getByRole("button", { name: "Grid view" }).click();
+      await expect(wide.getByRole("region", { name: "All documents" }).getByText("Owner", { exact: true }).first()).toBeVisible();
+    }
+    if (width === 768) {
+      await wide.goto("/documents");
+      await expect(wide.getByRole("heading", { name: "Documents" })).toBeVisible();
+      await wide.screenshot({ path: shots("12-tablet-dashboard"), animations: "disabled" });
+    }
+  }
+  expect(errors, "no console or runtime errors").toEqual([]);
 });

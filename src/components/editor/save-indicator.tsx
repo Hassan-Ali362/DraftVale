@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { AlertCircle, Check, CloudOff, Loader2, PenLine } from "lucide-react";
+import { CloudAlert, CloudCheck, CloudOff, CloudUpload, Loader2 } from "lucide-react";
 import type { SaveStatus } from "@/lib/autosave";
 import { cn } from "@/lib/utils";
 
@@ -19,17 +19,17 @@ export function SaveIndicator({ status, onRetry }: { status: SaveStatus; onRetry
     status === "saving"
       ? Loader2
       : status === "saved"
-        ? Check
+        ? CloudCheck
         : status === "error"
           ? CloudOff
           : status === "unsaved"
-            ? PenLine
-            : AlertCircle;
+            ? CloudUpload
+            : CloudAlert;
   return (
     <span
       data-status={status}
       className={cn(
-        "flex shrink-0 items-center gap-1.5 text-xs whitespace-nowrap",
+        "flex shrink-0 items-center gap-2 text-sm whitespace-nowrap",
         status === "error" || status === "conflict" ? "text-error" : status === "saved" ? "pressed-ink" : "text-ink-3",
       )}
     >
@@ -41,13 +41,13 @@ export function SaveIndicator({ status, onRetry }: { status: SaveStatus; onRetry
         <motion.span
           key={status}
           aria-hidden="true"
-          className="flex items-center gap-1.5"
+          className="flex items-center gap-2"
           initial={reduce ? { opacity: 0 } : { opacity: 0, y: 2 }}
           animate={{ opacity: 1, y: 0 }}
           exit={reduce ? { opacity: 0 } : { opacity: 0, y: -2 }}
           transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
         >
-          <Icon className={cn("size-3.5", status === "saving" && "animate-spin")} />
+          <Icon className={cn("size-[18px]", status === "saving" && "animate-spin")} strokeWidth={1.75} />
           <span className="hidden sm:inline">{COPY[status]}</span>
         </motion.span>
       </AnimatePresence>

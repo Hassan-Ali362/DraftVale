@@ -57,15 +57,24 @@ src/
 
 ## Design system
 
-The visual layer was redesigned after the features were complete. The redesign changed no API, schema, permission rule or data flow.
+The interface follows a set of approved mockups (sign-in, sign-up, dashboard and editor, each at desktop and mobile size). Matching them changed layout and styling only. No API, schema, permission rule or data flow changed.
 
-- **Concept: paper on a desk.** Navigation and the editor background sit on a soft, textured "felt" surface (`.desk`). Documents, menus, dialogs and the toolbar are cotton-stock sheets (`.stock`) with layered shadows. Pressed or selected states sink into the surface (`.groove`).
-- **Tokens.** [`src/app/tokens.css`](src/app/tokens.css) holds colour, type, radius, shadow and duration tokens, plus the texture tiles in `public/textures/`. [`src/app/globals.css`](src/app/globals.css) maps the shadcn variables (`--primary`, `--ring`, `--muted-foreground`, …) onto them, so the generated primitives inherit the theme without forks. Components use token classes only, never raw hex values.
-- **Colour has one job.** The palette is warm ink neutrals. Primary buttons are dark ink. Coral appears only on the server-confirmed "Saved" state, so the one accent signals that the work is safe. Errors use a separate error token.
-- **Type.** General Sans (Fontshare) is used for the interface and document text, and Geist Mono (`next/font`) for counts, list numbers and shortcuts. Headings use tight tracking and sentence case; there are no all-caps tracked labels.
-- **Interaction states.** Every control has hover, active (scale press), focus-visible (a 2px focus ring that never relies on colour alone) and disabled states. Inputs focus with an ink border and a soft outline, so focus never looks like an error.
-- **Motion.** Durations are 120–320 ms with ease-out curves. Movement uses only transform and opacity; colour changes on hover are plain transitions. The editor sheet rises in, the save label crossfades between states, the mobile drawer slides and buttons press. Everything is disabled under `prefers-reduced-motion`. The save indicator keeps a separate, unanimated screen-reader live region, so assistive tech never hears two states at once.
-- **Responsive.** The sidebar becomes a drawer below `md`. "Recently edited" sheets are hidden on phones because they duplicate the list. The toolbar scrolls horizontally rather than wrapping, and the E2E suite asserts there is no horizontal overflow at 390 px and 820 px.
+- **Tokens.** [`src/app/tokens.css`](src/app/tokens.css) holds colour, type, radius, shadow and duration tokens. [`src/app/globals.css`](src/app/globals.css) maps the shadcn variables (`--primary`, `--ring`, `--muted-foreground`, …) onto them, so the generated primitives use the same palette without forks. Key values: primary blue `#3157DF`, button blue `#365FF1`, text `#151E32` / `#313C52` / `#59657A`, page `#FAFBFD`, cards `#FFFFFF`, editor surround `#F1F4F9`, light blue `#EAF0FF`, borders `#E2E6ED`.
+- **Type.** Geist Sans everywhere (via `next/font`), with Geist Mono for code. Page headings are 32–36 px at weight 640 with slight negative tracking. Section headings are 16–20 px at 590. Document text is 17 px with 1.72 line height.
+- **Shape.** Buttons have a 10 px radius, inputs 10 px, cards and panels 14–16 px, and the auth card 24 px. Spacing sits on a 4 px grid. Surfaces use a hairline border and a soft shadow, with no textures or decorative gradients.
+- **Layout.**
+  - The auth pages are a centred 460 px card on solid pale blue.
+  - The dashboard has a top bar (logo, centred search with a Ctrl/⌘ K shortcut, account menu) and no sidebar. The content column is at most 1152 px. "Recently edited" shows four cards. Below it are view tabs, a list/grid toggle, and a table with Owner, Access and Last edited columns.
+  - The editor has a breadcrumb header (logo, back to Documents, title, save state, collaborator avatars, Share, more). A floating toolbar sits above an 816 px page with about 68 px side padding. The page carries the large editable title, the owner and the last-edited time.
+  - Sharing opens a 360 px panel on the right. On wide screens the panel docks beside the page. Below 1024 px it becomes a modal drawer.
+- **Colour has jobs.** Blue marks actions and selection: the primary button, the active tab, active formatting, and the "Can edit" access level. File icons and avatars use fixed soft tones chosen by a stable hash, so a person or file keeps its colour everywhere.
+- **Interaction states.** Every control has hover, focus-visible (a 2 px blue ring), active and disabled states. Async actions show a spinner and a pending label. Validation errors appear inline under the field.
+- **Motion.** Transitions are 150–200 ms with ease-out curves. Movement is limited to the page fading in, the share panel sliding in, and buttons pressing. Everything is disabled under `prefers-reduced-motion`. The save indicator keeps a separate, unanimated screen-reader live region, so assistive tech never hears two states at once.
+- **Responsive.**
+  - On phones the dashboard search moves behind an icon, rows become compact (title, owner and time, access, actions), and "Recently edited" becomes a two-column grid.
+  - The full table appears at 1024 px and up, so titles are never squeezed out.
+  - The phone editor uses a full-width formatting bar with an overflow menu.
+  - The E2E suite checks that 1440, 1280, 1024, 768, 390 and 375 px widths have no horizontal overflow and keep document titles readable.
 
 ## Backend responsibilities (Route Handlers)
 

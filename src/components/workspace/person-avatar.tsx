@@ -1,11 +1,14 @@
 import { cn } from "@/lib/utils";
 import { initials, personName } from "@/lib/format";
 
+// Fixed tones, chosen by a stable hash of the person's id, so a person keeps
+// the same colour everywhere.
 const TONES = [
-  "bg-[var(--color-tone-clay)] text-[var(--color-tone-clay-ink)]",
-  "bg-[var(--color-tone-sage)] text-[var(--color-tone-sage-ink)]",
-  "bg-[var(--color-tone-slate)] text-[var(--color-tone-slate-ink)]",
-  "bg-[var(--color-tone-sand)] text-[var(--color-tone-sand-ink)]",
+  "bg-[var(--color-tone-navy)] text-[var(--color-tone-navy-ink)]",
+  "bg-[var(--color-tone-peach)] text-[var(--color-tone-peach-ink)]",
+  "bg-[var(--color-tone-mint)] text-[var(--color-tone-mint-ink)]",
+  "bg-[var(--color-tone-lilac)] text-[var(--color-tone-lilac-ink)]",
+  "bg-[var(--color-tone-sky)] text-[var(--color-tone-sky-ink)]",
 ];
 
 function tone(seed: string) {
@@ -20,7 +23,7 @@ export function PersonAvatar({
   className,
 }: {
   person: { id: string; email: string; displayName: string | null };
-  size?: "sm" | "md";
+  size?: "sm" | "md" | "lg";
   className?: string;
 }) {
   return (
@@ -28,8 +31,8 @@ export function PersonAvatar({
       title={personName(person)}
       aria-hidden="true"
       className={cn(
-        "inline-flex shrink-0 select-none items-center justify-center rounded-full font-semibold shadow-[inset_0_0_0_1px_oklch(var(--shade)/0.08)]",
-        size === "sm" ? "size-5 text-[9px]" : "size-7 text-[11px]",
+        "inline-flex shrink-0 select-none items-center justify-center rounded-full font-semibold tracking-[-0.01em]",
+        size === "sm" ? "size-6 text-[10px]" : size === "lg" ? "size-10 text-sm" : "size-8 text-xs",
         tone(person.id),
         className,
       )}

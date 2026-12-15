@@ -25,15 +25,16 @@ async function Documents({ searchParams }: { searchParams: PageProps<"/documents
 
 function ListSkeleton() {
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 pt-6 sm:px-8 lg:pt-10" aria-busy="true" aria-label="Loading documents">
-      <Skeleton className="h-6 w-40" />
-      <Skeleton className="mt-2 h-4 w-24" />
-      <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="mx-auto w-full max-w-[72rem] px-4 pt-7 sm:px-6 sm:pt-10 lg:px-8 lg:pt-14" aria-busy="true" aria-label="Loading documents">
+      <Skeleton className="h-10 w-52" />
+      <Skeleton className="mt-10 h-5 w-36" />
+      <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {Array.from({ length: 4 }, (_, i) => (
-          <Skeleton key={i} className="h-32 rounded-lg" />
+          <Skeleton key={i} className="h-36 rounded-[var(--radius-panel)]" />
         ))}
       </div>
-      <Skeleton className="mt-8 h-64 rounded-lg" />
+      <Skeleton className="mt-11 h-10 w-80" />
+      <Skeleton className="mt-4 h-72 rounded-[var(--radius-panel)]" />
     </div>
   );
 }

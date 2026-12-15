@@ -7,7 +7,7 @@ function Input({ className, type, ...props }: React.ComponentProps<"input">) {
       type={type}
       data-slot="input"
       className={cn(
-        "h-9 w-full min-w-0 rounded-[var(--radius-input)] border border-input bg-cotton px-3 py-1 text-base text-print shadow-[inset_0_1px_1px_oklch(var(--shade)/0.06)] transition-[border-color] duration-[var(--dur-micro)] outline-none hover:border-[var(--color-ink-3)] file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ink-2 focus-visible:outline-3 focus-visible:outline-offset-0 focus-visible:outline-[color-mix(in_oklab,var(--color-focus)_28%,transparent)] focus-visible:transition-none disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40",
+        "h-10 w-full min-w-0 rounded-[var(--radius-input)] border border-input bg-cotton px-3.5 py-1 text-base text-ink transition-[border-color,box-shadow] duration-[var(--dur-micro)] outline-none hover:border-[#b9c2d0] file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-[#8a94a6] focus-visible:border-blue focus-visible:shadow-[0_0_0_3px_rgb(49_87_223/0.15)] disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-paper-2 disabled:opacity-60 aria-invalid:border-error aria-invalid:shadow-[0_0_0_3px_rgb(196_54_43/0.12)] md:text-sm",
         className
       )}
       {...props}

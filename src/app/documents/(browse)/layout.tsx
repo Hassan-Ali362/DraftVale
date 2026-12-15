@@ -18,14 +18,12 @@ async function Shell({ children }: { children: React.ReactNode }) {
 
 function ShellSkeleton() {
   return (
-    <div className="flex min-h-dvh">
-      <div className="desk hidden w-64 shrink-0 border-r border-rule p-4 lg:block">
-        <Skeleton className="h-7 w-36" />
-        <Skeleton className="mt-6 h-8 w-full" />
-        <Skeleton className="mt-6 h-4 w-28" />
-        <Skeleton className="mt-3 h-4 w-32" />
+    <div className="min-h-dvh">
+      <div className="flex h-16 items-center justify-between border-b border-rule bg-cotton px-4 sm:px-6 md:h-[4.5rem] lg:px-12">
+        <Skeleton className="h-8 w-36" />
+        <Skeleton className="hidden h-10 w-[28rem] md:block" />
+        <Skeleton className="size-9 rounded-full" />
       </div>
-      <div className="flex-1" />
     </div>
   );
 }
