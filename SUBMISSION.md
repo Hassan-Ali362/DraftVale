@@ -1,51 +1,97 @@
-# Submission — DraftVale
-
-| Item | Location / status |
-| --- | --- |
-| Source code | This repository (`web/`). _GitHub URL: **pending** — add after pushing_ |
-| README | [README.md](README.md) |
-| Architecture | [ARCHITECTURE.md](ARCHITECTURE.md) |
-| AI workflow | [AI_WORKFLOW.md](AI_WORKFLOW.md) |
-| Live application | **Pending** — deploy to Vercel, then add the URL here |
-| Walkthrough video | **Pending** — see [WALKTHROUGH_URL.txt](WALKTHROUGH_URL.txt); script in [WALKTHROUGH_SCRIPT.md](WALKTHROUGH_SCRIPT.md) |
-| Demo accounts | `avery.demo@example.com` (owner), `morgan.demo@example.com` (editor on the sample doc). Password shared privately with the reviewer; seeded by `npm run seed:demo` |
-| Screenshots | [docs/screenshots/](docs/screenshots/) — captured from the running app by the Playwright suite |
-| Design system | [README.md § Design](README.md#design), [ARCHITECTURE.md § Design system](ARCHITECTURE.md#design-system) |
-| Known limitations | [README.md § Known limitations](README.md#known-limitations) |
-
-## Screenshots
+# Submission: DraftVale
 
 | | |
 | --- | --- |
-| ![Sign in](docs/screenshots/01-login.png) | ![Create account](docs/screenshots/01b-signup.png) |
-| ![Dashboard](docs/screenshots/02-dashboard.png) | ![Mobile dashboard](docs/screenshots/09-mobile-dashboard.png) |
-| ![Editor](docs/screenshots/03-editor.png) | ![Share dialog](docs/screenshots/04-share-dialog.png) |
-| ![Shared with me](docs/screenshots/05-shared-with-me.png) | ![Viewer](docs/screenshots/06-viewer.png) |
-| ![Import](docs/screenshots/07-import-dialog.png) | ![Mobile editor](docs/screenshots/11-mobile-editor.png) |
+| **Live product** | https://draft-vale.vercel.app/login |
+| **Repository** | https://github.com/Hassan-Ali362/DraftVale |
 
-### Before and after the redesign
+## What is included
 
-The first version shipped with a plain shadcn theme (commit `665e942`). The current version follows the approved DraftVale mockups: same features, same tests, new visual system.
-
-| Before | After |
+| Item | Location |
 | --- | --- |
-| ![Before: dashboard](docs/screenshots/before/02-dashboard.png) | ![After: dashboard](docs/screenshots/02-dashboard.png) |
-| ![Before: editor](docs/screenshots/before/03-editor.png) | ![After: editor](docs/screenshots/03-editor.png) |
-| ![Before: sign in](docs/screenshots/before/01-login.png) | ![After: sign in](docs/screenshots/01-login.png) |
+| Source code | This repository |
+| Setup and run instructions | [README.md](README.md) |
+| Architecture note | [ARCHITECTURE.md](ARCHITECTURE.md) |
+| AI workflow note | [AI_WORKFLOW.md](AI_WORKFLOW.md) |
+| Live product | https://draft-vale.vercel.app/login |
+| Walkthrough video URL | In the submission folder |
+| Screenshots | [docs/screenshots/](docs/screenshots/) |
 
-## Test results
+## Test accounts
 
-Run locally on 2026-12-15, after the redesign to the approved mockups, against the live Supabase project and a production build (`next build && next start`):
-
-| Check | Result |
+| Role | Email |
 | --- | --- |
-| `npm run typecheck` | pass |
-| `npm run lint` | pass (0 problems) |
-| `npm test` (Vitest) | **24 / 24 passed** |
-| `npm run verify:rls` (live DB authorization) | **34 / 34 passed** |
-| `npm run test:e2e` (Playwright) | **4 / 4 passed** |
-| `npm run build` | pass |
+| Owner | `avery.demo@example.com` |
+| Collaborator | `morgan.demo@example.com` |
 
-E2E coverage: signed-out redirect and API 401 → create → rename → heading/bold/underline/list → reload keeps formatting → share as viewer (unknown email rejected) → second user sees it under *Shared with me*, read-only, viewer API writes return 403 → upgrade to editor → collaborator edits and the owner sees them → revoke → document becomes unavailable and the API returns 404 → Markdown import becomes editable and persists, a PDF is rejected → mobile and tablet layouts have no horizontal overflow → no console errors.
+The password is in the submission folder and is not committed to this public repository.
 
-**Not yet verified on the deployed URL.** After deploying, run `E2E_BASE_URL=<url> npm run test:e2e` and update this section.
+## Review the sharing flow (about 3 minutes)
+
+Use a normal window for Avery and a private window for Morgan.
+
+1. **Avery:** sign in, create a document, add a heading, bold text and a list. Wait for **Saved**, then reload.
+2. **Avery:** choose **Share**, enter Morgan's email, select **Can view**.
+3. **Morgan:** sign in and open **Shared with me**. The document is read-only.
+4. **Avery:** change Morgan to **Can edit**.
+5. **Morgan:** reload, make an edit, wait for **Saved**.
+6. **Avery:** reload to see the edit, then remove Morgan's access.
+7. **Morgan:** reload. The document is no longer available.
+8. **Either account:** choose **Import** and upload a `.md` or `.txt` file.
+
+Changes by another user appear after a reload; there is no live co-editing.
+
+## Status
+
+### Working
+
+- Create, rename, edit, save, reopen and delete documents
+- Rich text: bold, italic, underline, strikethrough, headings, bulleted and numbered lists, quotes
+- Import of `.txt`, `.md` and `.markdown` into new editable documents
+- Sharing with viewer and editor roles, role changes and revocation
+- Owned and shared documents shown separately
+- Persistence in Postgres with formatting preserved
+- Email/password accounts, deployed on Vercel
+
+**Stretch item:** role-based permissions (viewer and editor) beyond basic access.
+
+### Incomplete or not built
+
+- Real-time co-editing and presence
+- Comments, version history, trash
+- `.docx` import and attachments
+- Email invitations for people without an account
+
+### With another 2–4 hours
+
+1. **Keep unsaved work through conflicts and tab closes:** a local draft with a "restore my changes" option. This is the largest remaining data-loss risk.
+2. **Invitations by email**, with a uniform response so account existence is not revealed.
+3. **Version history**, using the version number already stored on each document.
+4. **Rate limiting and a Content-Security-Policy** on the deployment.
+5. **`.docx` import**, reusing the existing conversion pipeline.
+
+## Verification
+
+| Check | Result | Run against |
+| --- | --- | --- |
+| `npm run typecheck` | Pass | Clean install of this source, 2026-12-15 |
+| `npm run lint` | Pass | Same |
+| `npm test` | 24 / 24 | Same |
+| `npm run build` | Pass | Same |
+| `npm run verify:rls` | 34 / 34 (recorded during development) | Live Supabase project |
+| `npm run test:e2e` | 4 / 4 (recorded during development) | Local production build |
+| Live URL, signed out | Login page loads, `/documents` redirects to sign-in, API returns 401 | https://draft-vale.vercel.app |
+
+The end-to-end suite has been run against a local production build, not against the deployed URL.
+
+See [Known limitations](README.md#known-limitations).
+
+## Screenshots
+
+| Dashboard | Editor |
+| --- | --- |
+| ![Dashboard](docs/screenshots/02-dashboard.png) | ![Editor](docs/screenshots/03-editor.png) |
+| **Sharing** | **Read-only viewer** |
+| ![Share panel](docs/screenshots/04-share-dialog.png) | ![Viewer](docs/screenshots/06-viewer.png) |
+| **Import** | **Mobile editor** |
+| ![Import dialog](docs/screenshots/07-import-dialog.png) | ![Mobile editor](docs/screenshots/11-mobile-editor.png) |

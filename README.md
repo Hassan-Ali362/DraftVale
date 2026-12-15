@@ -1,123 +1,118 @@
 # DraftVale
 
-DraftVale is a calm document workspace: write rich-text documents, import Markdown or text files, and share them with teammates as viewers or editors. Access is enforced by Postgres Row Level Security.
+A focused collaborative document workspace: write rich text in the browser, import Markdown or plain-text files, and share documents with viewer or editor access enforced by Postgres Row Level Security.
+
+| | |
+| --- | --- |
+| **Live app** | https://draft-vale.vercel.app/login |
+| **Repository** | https://github.com/Hassan-Ali362/DraftVale |
+| **Demo accounts** | See [SUBMISSION.md](SUBMISSION.md#test-accounts) |
+| **Design decisions** | [ARCHITECTURE.md](ARCHITECTURE.md) |
+
+![Editor with the share panel](docs/screenshots/04-share-dialog.png)
 
 ## Features
 
 | Area | What works |
 | --- | --- |
-| **Auth** | Email/password sign-up with email confirmation, sign-in, sign-out, persistent sessions, protected routes and redirects |
-| **Dashboard** | All documents, My documents, Shared with me, search by title/owner, recent documents, owner and last-edited columns, rename/delete actions, mobile navigation drawer |
-| **Editor** | Tiptap editor with bold, italic, underline, strikethrough, headings 1–3, paragraphs, bulleted and numbered lists, quotes, and undo/redo. Toolbar with tooltips and keyboard shortcuts, editable title, owner info |
-| **Autosave** | Debounced and serialized; at most one request in flight. Uses optimistic concurrency (409 when stale), shows Saved/Saving/Error/Conflict states, retries automatically, warns before unload, Ctrl/⌘+S saves immediately |
-| **Persistence** | Tiptap JSON stored in a `jsonb` column, so formatting survives reloads |
-| **Import** | `.txt`, `.md` and `.markdown` files up to 1 MB, by drag-and-drop or file picker. Validates extension, size and UTF-8. Markdown becomes headings, lists, bold, italic, links (http/https/mailto only), quotes and code |
-| **Sharing** | Owner shares by exact email as **viewer** or **editor**, changes permissions and revokes access. Shared documents show under "Shared with me" |
+| **Accounts** | Email/password sign-up with email confirmation, sign-in, sign-out, persistent sessions, protected routes |
+| **Documents** | Create, rename, open, delete (owner only), search by title or owner, list and grid views |
+| **Editor** | Bold, italic, underline, strikethrough, headings 1–3, bulleted and numbered lists, quotes, undo/redo, keyboard shortcuts |
+| **Saving** | Debounced autosave with visible Saved / Saving / Error / Conflict states, retry on failure, Ctrl/⌘+S, unsaved-changes warning |
+| **Import** | `.txt`, `.md`, `.markdown` up to 1 MB, becoming a new editable document |
+| **Sharing** | Owner invites an existing user by email as **viewer** or **editor**, can change the role or revoke it. Owned and shared documents are shown separately |
+| **Responsive** | Desktop, tablet and phone layouts |
 
-## Design
+## Stack
 
-The interface follows approved mockups. White surfaces sit on a cool off-white page, with one blue (`#3157DF`) for actions and selection, and Geist Sans throughout. Sign-in and sign-up are a centred card on pale blue. The dashboard has a top bar with search (Ctrl/⌘ K), recently edited cards, view tabs, a list/grid toggle and an access column. The editor places an 816 px page under a floating toolbar, with sharing in a right-hand panel. Values come from tokens in [`src/app/tokens.css`](src/app/tokens.css). More detail is in [ARCHITECTURE.md § Design system](ARCHITECTURE.md#design-system).
+Next.js 16 (App Router, Route Handlers, Proxy) · React 19 · TypeScript · Tailwind CSS 4 · shadcn/ui · Tiptap 3 · Zod 4 · Supabase (Postgres, Auth, RLS) · Vitest · Playwright · Vercel
 
-## Tech stack
-
-Next.js 16 (App Router, Route Handlers, Proxy) · React 19 · TypeScript · Tailwind CSS 4 · shadcn/ui (Radix) · Lucide · Tiptap 3 · Motion (Framer Motion) · Zod 4 · Supabase (Postgres, Auth, RLS) · Vitest + Testing Library · Playwright · Vercel
-
-## Architecture at a glance
-
-```
-Browser (React client components, Tiptap)
-   │  fetch JSON
-   ▼
-Next.js on Vercel ── src/proxy.ts            refreshes the session cookie, optimistic redirects
-   ├─ Server Components   read data for the first render
-   └─ Route Handlers /api validate (Zod), check auth and role, return precise 401/403/404/409
-   │  supabase-js using the *user's* session (anon/publishable key)
-   ▼
-Supabase Postgres ── RLS policies + SECURITY DEFINER helpers  ← the actual security boundary
-```
-
-See [ARCHITECTURE.md](ARCHITECTURE.md) for the full design.
-
-## Getting started
+## Local setup
 
 ### Prerequisites
-- Node.js 20.9+ (developed on Node 24) and npm
-- A Supabase project (the free tier is fine)
+
+- Node.js 20.9 or newer (checked on Node 24) and npm
+- A Supabase project (the free tier is enough)
 
 ### 1. Install
+
+All commands run from the repository root.
+
 ```bash
 npm install
 ```
 
-### 2. Configure Supabase
-1. In the Supabase dashboard, open **SQL Editor** and run [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql). The script is idempotent. It creates the tables, indexes, triggers, helper functions, RLS policies and column grants.
-2. Under **Authentication → URL Configuration**, set **Site URL** to your app's URL. Add `http://localhost:3000/**` and `https://<your-domain>/**` to **Redirect URLs**.
+### 2. Set up the database
+
+1. In the Supabase dashboard, open **SQL Editor** and run `supabase/migrations/0001_init.sql`. The script is safe to run again. It creates the tables, indexes, triggers, helper functions, RLS policies and column grants.
+2. Under **Authentication → URL Configuration**, set **Site URL** to `http://localhost:3000` and add `http://localhost:3000/**` to **Redirect URLs**.
 3. Keep **Confirm email** enabled (the default).
 
-### 3. Environment variables
-Copy `.env.example` to `.env.local`:
+### 3. Configure environment variables
 
-| Variable | Where | Purpose |
+Copy `.env.example` to `.env.local` and fill it in.
+
+| Variable | Needed by | Purpose |
 | --- | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | app + Vercel | Project URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | app + Vercel | Anon or publishable key (`sb_publishable_…`). Public by design; RLS protects the data. `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` is also accepted |
-| `SUPABASE_SERVICE_ROLE_KEY` | **local scripts only** | Used by `verify:rls`, `seed:demo` and the E2E tests to create confirmed test users. **Never set it in Vercel or commit it** |
-| `DEMO_PASSWORD` | local scripts only | Password for the seeded demo accounts |
+| `NEXT_PUBLIC_SUPABASE_URL` | App and Vercel | Project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | App and Vercel | Anon or publishable key. Public by design; RLS protects the data |
+| `SUPABASE_SERVICE_ROLE_KEY` | Local scripts only | Creates confirmed users for seeding and tests. **Never deploy or commit it** |
+| `DEMO_PASSWORD` | Local scripts only | Password for the seeded demo accounts (10+ characters) |
 
 The application itself never uses the service-role key.
 
-### 4. Run
+### 4. Seed demo accounts (optional)
+
 ```bash
-npm run dev          # http://localhost:3000
+npm run seed:demo
 ```
 
-## Scripts and tests
+Creates two confirmed accounts and a sample document shared between them.
 
-| Command | What it does |
-| --- | --- |
-| `npm run typecheck` | `tsc --noEmit` |
-| `npm run lint` | ESLint (Next.js config) |
-| `npm test` | Vitest unit tests: import conversion and validation, schemas, permissions, autosave concurrency |
-| `npm run verify:rls` | Runs 34 authorization checks against the **real database**: creates 3 throwaway users, attempts IDOR, viewer writes, self-escalation, ownership takeover and stale writes, checks revocation, then deletes the users |
-| `npm run test:e2e` | Playwright against a running app (`E2E_BASE_URL`, default `http://localhost:3000`): the full two-user create → format → reload → share → view → edit → revoke flow, plus import, auth redirects, mobile/tablet layouts and console-error checks. Also refreshes `docs/screenshots/` |
-| `npm run seed:demo` | Creates or updates two confirmed demo accounts and a shared sample document |
-| `npm run build` | Production build |
+### 5. Run
 
-Latest results are in [SUBMISSION.md](SUBMISSION.md#test-results).
+```bash
+npm run dev
+```
 
-## Deployment (Vercel)
+Open http://localhost:3000.
 
-1. Import the repository in Vercel (framework: Next.js; if the repo root is the parent folder, set the root directory to `web`).
-2. Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` for Production and Preview. Do not add the service-role key.
-3. Deploy, then in Supabase **Authentication → URL Configuration**, set the **Site URL** to the production URL and add `https://<production-domain>/**` to **Redirect URLs**. Sign-up confirmation emails will not return to the app until you do this.
-4. Smoke test: sign in with a demo account, create a document, reload, and share it. Optionally run `E2E_BASE_URL=https://<production-domain> npm run test:e2e`.
+## Testing
 
-No Docker, no separate backend: it is one Next.js app plus Supabase.
+| Command | What it checks | Needs |
+| --- | --- | --- |
+| `npm run typecheck` | TypeScript types | Nothing extra |
+| `npm run lint` | ESLint | Nothing extra |
+| `npm test` | 24 unit tests: import conversion and validation, schemas, permissions, autosave concurrency | Nothing extra |
+| `npm run verify:rls` | Authorization attacks against a real database: cross-user reads, viewer writes, self-escalation, ownership takeover, stale writes, revocation | Service-role key |
+| `npm run test:e2e` | Two-user browser flow, import, redirects, responsive layouts, console errors | Service-role key, running app |
+| `npm run build` | Production build | Public variables |
 
-## Demo accounts
+For the browser tests, install Chromium once with `npx playwright install chromium`. They default to `http://localhost:3000`; set `E2E_BASE_URL` to target another deployment. `verify:rls` and `test:e2e` create temporary users in the configured Supabase project, so point them at a project you can safely write to.
 
-`npm run seed:demo` creates two pre-confirmed accounts:
+## Deployment
 
-| Account | Email |
-| --- | --- |
-| Owner | `avery.demo@example.com` |
-| Collaborator (editor on the sample doc) | `morgan.demo@example.com` |
+1. Import the repository into Vercel as a Next.js project.
+2. Add the two `NEXT_PUBLIC_` variables for Production and Preview. Do not add the service-role key.
+3. Deploy.
+4. In Supabase, set **Site URL** to the production URL and add `https://<your-domain>/**` to **Redirect URLs**, so confirmation emails return to the app.
 
-The password comes from `DEMO_PASSWORD` and is shared privately with reviewers rather than committed. Reviewers can also register their own accounts, since email confirmation is real (see the limitations below).
+One Next.js application and one Supabase project. No Docker or separate backend.
 
 ## Supported import formats
 
 | Extension | Handling |
 | --- | --- |
-| `.md`, `.markdown` | Parsed with `marked`'s lexer and mapped directly to Tiptap JSON. Raw HTML is kept as literal text and never rendered |
+| `.md`, `.markdown` | Headings, lists, bold, italic, quotes, code and safe links (http, https, mailto) become editor content. Raw HTML stays as literal text |
 | `.txt` | Blank lines separate paragraphs; single newlines become line breaks |
 
-Limits: 1 MB, valid UTF-8, one file at a time. `.docx` is not supported.
+One file at a time, up to 1 MB, valid UTF-8. `.docx` is not supported.
 
 ## Known limitations
 
-- **No real-time co-editing.** If two editors change the same document at once, the second save gets a 409 conflict. That editor sees a "changed elsewhere" banner and must reload. This means no silent overwrites, but no merging either.
-- **Supabase's built-in email sender is rate-limited** (about 2 emails per hour on the free tier) and email templates can't be customized without custom SMTP. Many reviewers signing up at once may hit the limit, so use the demo accounts or configure SMTP.
-- Sharing requires the recipient to **already have an account**. There are no email invitations.
-- Search filters on the client over the user's 500 most recent documents.
-- Deleting a document is permanent; there is no trash or version history.
+- **No real-time co-editing.** A save based on an old version is rejected and the editor locks with a "changed elsewhere" notice. Nothing is silently overwritten, but edits are not merged: copy unsaved text before reloading.
+- **Closing a tab on a very large document** can drop the last unsent edit, because browsers cap the size of requests made while a page unloads (about 64 KB). The app warns before closing while changes are unsaved.
+- **Confirmation emails are rate-limited** by Supabase's built-in sender. Use the demo accounts if sign-up stalls.
+- **Sharing needs an existing account.** There are no email invitations.
+- **Search runs in the browser** over the 500 most recently updated documents.
+- **Delete is permanent.** There is no trash or version history.
