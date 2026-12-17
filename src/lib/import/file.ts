@@ -1,3 +1,4 @@
+import { MAX_TITLE_LENGTH } from "@/lib/documents/schema";
 import type { TiptapDoc } from "@/lib/documents/types";
 import { markdownToDoc, textToDoc } from "./convert";
 
@@ -29,7 +30,14 @@ export function validateImportFile(file: Pick<File, "name" | "size">): string | 
 
 export function titleFromFilename(name: string) {
   const base = name.replace(/\.[^.]+$/, "").replace(/[_]+/g, " ").trim();
-  return (base || "Imported document").slice(0, 200);
+  // Truncate by whole characters so an emoji is never split into a lone
+  // surrogate, while staying within the schema's UTF-16 length limit.
+  let title = "";
+  for (const ch of base || "Imported document") {
+    if (title.length + ch.length > MAX_TITLE_LENGTH) break;
+    title += ch;
+  }
+  return title;
 }
 
 /** Validates, decodes (strict UTF-8) and converts a file into editor JSON. */

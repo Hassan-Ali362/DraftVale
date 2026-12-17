@@ -111,4 +111,11 @@ describe("file validation", () => {
     expect(titleFromFilename("meeting_notes.txt")).toBe("meeting notes");
     expect(titleFromFilename(".md")).toBe("Imported document");
   });
+
+  it("truncates long titles without splitting an emoji", () => {
+    const title = titleFromFilename(`${"a".repeat(199)}🚀rest.md`);
+    expect(title).toBe("a".repeat(199));
+    expect(title.length).toBeLessThanOrEqual(200);
+    expect(titleFromFilename(`${"🚀".repeat(150)}.md`)).toBe("🚀".repeat(100));
+  });
 });
