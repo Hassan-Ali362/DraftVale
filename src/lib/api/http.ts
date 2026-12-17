@@ -40,23 +40,27 @@ export function withAuth<A extends unknown[]>(handler: (ctx: Ctx, ...args: A) =>
   };
 }
 
+const NO_STORE = { "Cache-Control": "no-store" };
+
+function jsonError(status: number, body: Record<string, unknown>): Response {
+  return Response.json(body, { status, headers: NO_STORE });
+}
+
+/** Every error response is uncacheable, whatever produced it. */
 export function errorResponse(err: unknown): Response {
   if (err instanceof HttpError) {
-    return Response.json({ error: err.message, ...err.extra }, { status: err.status, headers: { "Cache-Control": "no-store" } });
+    return jsonError(err.status, { error: err.message, ...err.extra });
   }
   if (err instanceof z.ZodError) {
-    return Response.json(
-      { error: err.issues[0]?.message ?? "Invalid request" },
-      { status: 400, headers: { "Cache-Control": "no-store" } },
-    );
+    return jsonError(400, { error: err.issues[0]?.message ?? "Invalid request" });
   }
   // Postgres privilege / RLS violation surfaced by PostgREST.
   const code = (err as { code?: string } | null)?.code;
   if (code === "42501") {
-    return Response.json({ error: "You don't have permission to do that" }, { status: 403 });
+    return jsonError(403, { error: "You don't have permission to do that" });
   }
   console.error("[api] unexpected error", err);
-  return Response.json({ error: "Something went wrong. Please try again." }, { status: 500 });
+  return jsonError(500, { error: "Something went wrong. Please try again." });
 }
 
 export async function readJson<T>(request: Request, schema: z.ZodType<T>): Promise<T> {
