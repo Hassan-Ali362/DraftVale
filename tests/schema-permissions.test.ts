@@ -45,3 +45,25 @@ describe("request schemas", () => {
     expect(shareSchema.safeParse({ email: "ada@example.com", permission: "owner" }).success).toBe(false);
   });
 });
+
+describe("tiptapDocSchema limits", () => {
+  const nested = (levels: number) => {
+    let node: { type: string; content?: unknown[] } = { type: "paragraph" };
+    for (let i = 1; i < levels; i++) node = { type: "blockquote", content: [node] };
+    return { type: "doc", content: [node] };
+  };
+
+  it("accepts nesting up to the limit and rejects one level more", () => {
+    expect(tiptapDocSchema.safeParse(nested(40)).success).toBe(true);
+    const tooDeep = tiptapDocSchema.safeParse(nested(41));
+    expect(tooDeep.success).toBe(false);
+    expect(tooDeep.error?.issues[0]?.message).toBe("Document is nested too deeply");
+  });
+
+  it("rejects a very wide document with a validation error instead of throwing", () => {
+    const wide = { type: "doc", content: Array.from({ length: 150_000 }, () => ({ type: "horizontalRule" })) };
+    const result = tiptapDocSchema.safeParse(wide);
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]?.message).toBe("Document is too large (1 MB limit)");
+  });
+});

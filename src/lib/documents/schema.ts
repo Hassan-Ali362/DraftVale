@@ -28,9 +28,19 @@ const nodeSchema: z.ZodType<Node> = z.lazy(() =>
   }),
 );
 
-function depth(node: Node, level = 0): number {
-  if (!node.content?.length) return level;
-  return Math.max(...node.content.map((child) => depth(child, level + 1)));
+/**
+ * True when no node is nested deeper than `max`. Iterative with an early exit:
+ * spreading a very wide `content` array into Math.max overflowed the stack and
+ * turned an invalid document into a 500 instead of a validation error.
+ */
+function withinDepth(root: Node, max: number): boolean {
+  const stack: [Node, number][] = [[root, 0]];
+  while (stack.length) {
+    const [node, level] = stack.pop()!;
+    if (level > max) return false;
+    for (const child of node.content ?? []) stack.push([child, level + 1]);
+  }
+  return true;
 }
 
 export const tiptapDocSchema = z
@@ -38,7 +48,7 @@ export const tiptapDocSchema = z
     type: z.literal("doc"),
     content: z.array(nodeSchema),
   })
-  .refine((doc) => depth(doc as Node) <= MAX_DEPTH, "Document is nested too deeply")
+  .refine((doc) => withinDepth(doc as Node, MAX_DEPTH), "Document is nested too deeply")
   .refine(
     (doc) => new TextEncoder().encode(JSON.stringify(doc)).length <= MAX_CONTENT_BYTES,
     "Document is too large (1 MB limit)",
