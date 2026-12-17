@@ -36,6 +36,9 @@ export function personName(p: { displayName: string | null; email: string }) {
 
 export function initials(p: { displayName: string | null; email: string }) {
   const name = personName(p);
-  const parts = name.split(/\s+/).filter(Boolean);
-  return ((parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "")).toUpperCase() || "?";
+  // Email-derived names like "jane.doe" or "jane_doe" split into words too.
+  const parts = name.split(/[\s._-]+/).filter(Boolean);
+  const first = parts[0]?.[0] ?? "";
+  const last = parts.length > 1 ? (parts[parts.length - 1][0] ?? "") : "";
+  return (first + last).toUpperCase() || "?";
 }
