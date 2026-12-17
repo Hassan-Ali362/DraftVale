@@ -63,16 +63,22 @@ export function errorResponse(err: unknown): Response {
   return jsonError(500, { error: "Something went wrong. Please try again." });
 }
 
+const MAX_BODY_BYTES = 2_000_000;
+
 export async function readJson<T>(request: Request, schema: z.ZodType<T>): Promise<T> {
-  const length = Number(request.headers.get("content-length") ?? 0);
-  if (length > 2_000_000) throw new HttpError(413, "Request is too large");
+  const tooLarge = () => new HttpError(413, "Request is too large");
+  // Fast path: reject declared oversize bodies before reading anything.
+  if (Number(request.headers.get("content-length") ?? 0) > MAX_BODY_BYTES) throw tooLarge();
   // Requiring JSON forces a CORS preflight for cross-site callers (CSRF defence in depth).
   if (!request.headers.get("content-type")?.includes("application/json")) {
     throw new HttpError(415, "Content-Type must be application/json");
   }
+  // Content-Length can be absent (chunked) or wrong, so check what actually arrived.
+  const raw = await request.text();
+  if (new TextEncoder().encode(raw).length > MAX_BODY_BYTES) throw tooLarge();
   let body: unknown;
   try {
-    body = await request.json();
+    body = JSON.parse(raw);
   } catch {
     throw new HttpError(400, "Request body must be JSON");
   }

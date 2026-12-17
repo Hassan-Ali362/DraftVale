@@ -4,7 +4,7 @@ import { z } from "zod";
 vi.mock("@/lib/supabase/server", () => ({ createClient: vi.fn() }));
 vi.mock("@/lib/documents/data", () => ({ getUser: vi.fn() }));
 
-const { HttpError, errorResponse } = await import("@/lib/api/http");
+const { HttpError, errorResponse, readJson } = await import("@/lib/api/http");
 
 describe("errorResponse", () => {
   it.each([
@@ -31,5 +31,30 @@ describe("errorResponse", () => {
   it("includes extra fields from HttpError", async () => {
     const res = errorResponse(new HttpError(409, "Conflict", { version: 7 }));
     expect(await res.json()).toEqual({ error: "Conflict", version: 7 });
+  });
+});
+
+describe("readJson", () => {
+  const schema = z.object({ title: z.string() });
+  const post = (body: BodyInit, headers: Record<string, string> = { "content-type": "application/json" }) =>
+    new Request("http://localhost/api", { method: "POST", body, headers });
+
+  it("parses and validates a JSON body", async () => {
+    await expect(readJson(post('{"title":"Plan"}'), schema)).resolves.toEqual({ title: "Plan" });
+  });
+
+  it("rejects non-JSON content types", async () => {
+    await expect(readJson(post("{}", { "content-type": "text/plain" }), schema)).rejects.toMatchObject({ status: 415 });
+  });
+
+  it("rejects malformed JSON", async () => {
+    await expect(readJson(post("{nope"), schema)).rejects.toMatchObject({ status: 400 });
+  });
+
+  it("rejects an oversize body even without Content-Length", async () => {
+    const big = JSON.stringify({ title: "x".repeat(2_000_001) });
+    const req = post(big);
+    req.headers.delete("content-length");
+    await expect(readJson(req, schema)).rejects.toMatchObject({ status: 413 });
   });
 });
