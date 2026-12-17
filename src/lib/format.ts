@@ -8,8 +8,13 @@ const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
   ["minute", 60],
 ];
 
+const UNKNOWN_DATE = "Unknown date";
+
 export function relativeTime(iso: string, now = Date.now()) {
-  const seconds = Math.round((new Date(iso).getTime() - now) / 1000);
+  const time = new Date(iso).getTime();
+  // Intl.RelativeTimeFormat throws on NaN, which would crash the whole list.
+  if (!Number.isFinite(time) || !Number.isFinite(now)) return UNKNOWN_DATE;
+  const seconds = Math.round((time - now) / 1000);
   if (Math.abs(seconds) < 45) return "just now";
   for (const [unit, size] of UNITS) {
     if (Math.abs(seconds) >= size || unit === "minute") {
@@ -20,7 +25,9 @@ export function relativeTime(iso: string, now = Date.now()) {
 }
 
 export function fullDate(iso: string) {
-  return new Date(iso).toLocaleString("en", { dateStyle: "medium", timeStyle: "short" });
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return UNKNOWN_DATE;
+  return date.toLocaleString("en", { dateStyle: "medium", timeStyle: "short" });
 }
 
 export function personName(p: { displayName: string | null; email: string }) {
