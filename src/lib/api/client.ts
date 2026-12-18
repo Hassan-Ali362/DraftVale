@@ -25,7 +25,8 @@ async function request<T>(url: string, init: RequestInit = {}): Promise<T> {
   }
   if (res.status === 204) return undefined as T;
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(res.status, body.error ?? "Something went wrong");
+  // A proxy can answer with a non-object (or a literal `null`) body.
+  if (!res.ok) throw new ApiError(res.status, body?.error ?? "Something went wrong");
   return body as T;
 }
 
