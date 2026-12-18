@@ -87,9 +87,9 @@ export function LoginForm() {
           id="password"
           name="password"
           autoComplete="current-password"
+          placeholder="Enter your password"
           required
           aria-invalid={Boolean(errors.password)}
-          placeholder="Enter your password"
           aria-describedby={errors.password ? "password-error" : undefined}
         />
       </FormField>
