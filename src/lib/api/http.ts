@@ -13,6 +13,7 @@ export class HttpError extends Error {
     public extra?: Record<string, unknown>,
   ) {
     super(message);
+    this.name = "HttpError";
   }
 }
 
