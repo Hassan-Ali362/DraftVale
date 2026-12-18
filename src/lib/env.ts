@@ -13,7 +13,8 @@ export function getSupabaseConfig() {
 
   if (!url || !key) {
     throw new Error(
-      "Missing Supabase configuration. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY (see .env.example).",
+      "Missing Supabase configuration. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY " +
+        "(or NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY); see .env.example.",
     );
   }
   return { url, key };
