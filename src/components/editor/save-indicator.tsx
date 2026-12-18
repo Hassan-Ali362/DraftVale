@@ -5,6 +5,14 @@ import { CloudAlert, CloudCheck, CloudOff, CloudUpload, Loader2 } from "lucide-r
 import type { SaveStatus } from "@/lib/autosave";
 import { cn } from "@/lib/utils";
 
+const ICONS: Record<SaveStatus, typeof CloudCheck> = {
+  saved: CloudCheck,
+  unsaved: CloudUpload,
+  saving: Loader2,
+  error: CloudOff,
+  conflict: CloudAlert,
+};
+
 const COPY: Record<SaveStatus, string> = {
   saved: "Saved",
   unsaved: "Unsaved changes",
@@ -15,16 +23,7 @@ const COPY: Record<SaveStatus, string> = {
 
 export function SaveIndicator({ status, onRetry }: { status: SaveStatus; onRetry?: () => void }) {
   const reduce = useReducedMotion();
-  const Icon =
-    status === "saving"
-      ? Loader2
-      : status === "saved"
-        ? CloudCheck
-        : status === "error"
-          ? CloudOff
-          : status === "unsaved"
-            ? CloudUpload
-            : CloudAlert;
+  const Icon = ICONS[status];
   return (
     <span
       data-status={status}
