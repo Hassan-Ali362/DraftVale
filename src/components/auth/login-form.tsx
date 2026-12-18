@@ -9,7 +9,8 @@ import { createClient } from "@/lib/supabase/client";
 import { credentialsSchema } from "@/lib/documents/schema";
 import { safeNextPath } from "@/lib/safe-redirect";
 import { FormField, IconInput } from "./form-field";
-import { PasswordInput } from "./password-input";
+import { PasswordInput } from "./password-input";  
+
 
 type Errors = Partial<Record<"email" | "password" | "form", string>>;
 
@@ -19,7 +20,6 @@ export function LoginForm() {
   const [errors, setErrors] = useState<Errors>({});
   const [pending, setPending] = useState(false);
   // With PKCE, Supabase confirms the address before redirecting here; the code
-  // exchange only fails if the link was opened in a different browser or expired.
   const notice =
     params.get("error") === "confirm"
       ? "We couldn't finish signing you in from that link. If you just confirmed your email, sign in below."
