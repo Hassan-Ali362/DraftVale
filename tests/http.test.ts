@@ -47,6 +47,11 @@ describe("readJson", () => {
     await expect(readJson(post("{}", { "content-type": "text/plain" }), schema)).rejects.toMatchObject({ status: 415 });
   });
 
+  it("accepts a JSON content type in any letter case", async () => {
+    const req = post('{"title":"Plan"}', { "content-type": "Application/JSON; charset=UTF-8" });
+    await expect(readJson(req, schema)).resolves.toEqual({ title: "Plan" });
+  });
+
   it("rejects malformed JSON", async () => {
     await expect(readJson(post("{nope"), schema)).rejects.toMatchObject({ status: 400 });
   });

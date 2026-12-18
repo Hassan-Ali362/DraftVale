@@ -71,7 +71,8 @@ export async function readJson<T>(request: Request, schema: z.ZodType<T>): Promi
   // Fast path: reject declared oversize bodies before reading anything.
   if (Number(request.headers.get("content-length") ?? 0) > MAX_BODY_BYTES) throw tooLarge();
   // Requiring JSON forces a CORS preflight for cross-site callers (CSRF defence in depth).
-  if (!request.headers.get("content-type")?.includes("application/json")) {
+  // Media types are case-insensitive, so "Application/JSON" is just as valid.
+  if (!request.headers.get("content-type")?.toLowerCase().includes("application/json")) {
     throw new HttpError(415, "Content-Type must be application/json");
   }
   // Content-Length can be absent (chunked) or wrong, so check what actually arrived.
