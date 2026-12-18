@@ -36,7 +36,7 @@ export function textToDoc(text: string): TiptapDoc {
 }
 
 function normalizeNewlines(input: string) {
-  return input.replace(/^﻿/, "").replace(/\r\n?/g, "\n");
+  return input.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
 }
 
 function finalize(content: TiptapNode[]): TiptapDoc {
