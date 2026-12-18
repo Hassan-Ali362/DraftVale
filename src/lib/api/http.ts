@@ -65,6 +65,7 @@ export function errorResponse(err: unknown): Response {
 }
 
 const MAX_BODY_BYTES = 2_000_000;
+const encoder = new TextEncoder();
 
 export async function readJson<T>(request: Request, schema: z.ZodType<T>): Promise<T> {
   const tooLarge = () => new HttpError(413, "Request is too large");
@@ -77,7 +78,7 @@ export async function readJson<T>(request: Request, schema: z.ZodType<T>): Promi
   }
   // Content-Length can be absent (chunked) or wrong, so check what actually arrived.
   const raw = await request.text();
-  if (new TextEncoder().encode(raw).length > MAX_BODY_BYTES) throw tooLarge();
+  if (encoder.encode(raw).length > MAX_BODY_BYTES) throw tooLarge();
   let body: unknown;
   try {
     body = JSON.parse(raw);
