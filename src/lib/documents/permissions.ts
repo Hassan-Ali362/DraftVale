@@ -25,6 +25,12 @@ export function capabilitiesFor(role: DocumentRole | null | undefined): Capabili
   }
 }
 
+const ROLE_LABELS: Record<DocumentRole, string> = {
+  owner: "Owner",
+  editor: "Can edit",
+  viewer: "Can view",
+};
+
 export function roleLabel(role: DocumentRole): string {
-  return role === "owner" ? "Owner" : role === "editor" ? "Can edit" : "Can view";
+  return ROLE_LABELS[role];
 }
