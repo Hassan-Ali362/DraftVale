@@ -25,8 +25,12 @@ async function request<T>(url: string, init: RequestInit = {}): Promise<T> {
   }
   if (res.status === 204) return undefined as T;
   const body = await res.json().catch(() => ({}));
-  // A proxy can answer with a non-object (or a literal `null`) body.
-  if (!res.ok) throw new ApiError(res.status, body?.error ?? "Something went wrong");
+  // A proxy can answer with a non-object (or a literal `null`) body, and only a
+  // string is safe to show the user as a message.
+  if (!res.ok) {
+    const message = typeof body?.error === "string" ? body.error : "Something went wrong";
+    throw new ApiError(res.status, message);
+  }
   return body as T;
 }
 
