@@ -4,7 +4,7 @@ import { markdownToDoc, textToDoc } from "./convert";
 
 export const MAX_IMPORT_BYTES = 1024 * 1024; // 1 MB
 export const SUPPORTED_EXTENSIONS = [".txt", ".md", ".markdown"] as const;
-export const ACCEPT_ATTRIBUTE = ".txt,.md,.markdown,text/plain,text/markdown";
+export const ACCEPT_ATTRIBUTE = [...SUPPORTED_EXTENSIONS, "text/plain", "text/markdown"].join(",");
 
 export type ImportResult =
   | { ok: true; title: string; content: TiptapDoc; format: "markdown" | "text" }
