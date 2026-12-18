@@ -1,4 +1,5 @@
 const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+const dtf = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" });
 const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
   ["year", 31_536_000],
   ["month", 2_592_000],
@@ -27,7 +28,7 @@ export function relativeTime(iso: string, now = Date.now()) {
 export function fullDate(iso: string) {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return UNKNOWN_DATE;
-  return date.toLocaleString("en", { dateStyle: "medium", timeStyle: "short" });
+  return dtf.format(date);
 }
 
 export function personName(p: { displayName: string | null; email: string }) {
