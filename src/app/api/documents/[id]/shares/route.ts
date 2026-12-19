@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { withAuth, readJson, parseId, notFound, forbidden, HttpError } from "@/lib/api/http";
 import { getDocumentRole, listCollaborators } from "@/lib/documents/data";
+import { capabilitiesFor } from "@/lib/documents/permissions";
 import { shareSchema } from "@/lib/documents/schema";
 
 type Ctx = RouteContext<"/api/documents/[id]/shares">;
@@ -8,7 +9,7 @@ type Ctx = RouteContext<"/api/documents/[id]/shares">;
 async function requireOwner(...args: Parameters<typeof getDocumentRole>) {
   const role = await getDocumentRole(...args);
   if (!role) throw notFound();
-  if (role !== "owner") throw forbidden("Only the owner can manage sharing");
+  if (!capabilitiesFor(role).canShare) throw forbidden("Only the owner can manage sharing");
 }
 
 export const GET = withAuth(async ({ supabase, user }, _req: NextRequest, ctx: Ctx) => {

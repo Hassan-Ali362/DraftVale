@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { withAuth, readJson, parseId, notFound, forbidden, HttpError } from "@/lib/api/http";
 import { getDocumentRole, listCollaborators } from "@/lib/documents/data";
+import { capabilitiesFor } from "@/lib/documents/permissions";
 import { updateShareSchema } from "@/lib/documents/schema";
 
 type Ctx = RouteContext<"/api/documents/[id]/shares/[userId]">;
@@ -15,7 +16,7 @@ export const PATCH = withAuth(async ({ supabase, user }, request: NextRequest, c
   const input = await readJson(request, updateShareSchema);
   const role = await getDocumentRole(supabase, user.id, id);
   if (!role) throw notFound();
-  if (role !== "owner") throw forbidden("Only the owner can manage sharing");
+  if (!capabilitiesFor(role).canShare) throw forbidden("Only the owner can manage sharing");
 
   const { data, error } = await supabase
     .from("document_shares")
@@ -32,7 +33,7 @@ export const DELETE = withAuth(async ({ supabase, user }, _req: NextRequest, ctx
   const { id, userId } = await resolve(ctx);
   const role = await getDocumentRole(supabase, user.id, id);
   if (!role) throw notFound();
-  if (role !== "owner") throw forbidden("Only the owner can manage sharing");
+  if (!capabilitiesFor(role).canShare) throw forbidden("Only the owner can manage sharing");
 
   const { error } = await supabase
     .from("document_shares")
