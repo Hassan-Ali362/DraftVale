@@ -19,7 +19,7 @@ export function LoginForm() {
   const params = useSearchParams();
   const [errors, setErrors] = useState<Errors>({});
   const [pending, setPending] = useState(false);
-  // With PKCE, Supabase confirms the address before redirecting here; the code
+  // With PKCE, Supabase confirms the address before redirecting here; the cod
   const notice =
     params.get("error") === "confirm"
       ? "We couldn't finish signing you in from that link. If you just confirmed your email, sign in below."
@@ -45,7 +45,7 @@ export function LoginForm() {
         form: /confirm/i.test(error.message)
           ? "Please confirm your email first — check your inbox for the link."
           : error.status === 400
-            ? "That email and password don't match an account."
+            ? "That email and password do not match an account."
             : "We couldn't sign you in right now. Please try again.",
       });
       return;
