@@ -12,6 +12,8 @@ export class ApiError extends Error {
   }
 }
 
+const seg = encodeURIComponent;
+
 async function request<T>(url: string, init: RequestInit = {}): Promise<T> {
   let res: Response;
   try {
@@ -39,22 +41,22 @@ export const api = {
   createDocument: (input: { title?: string; content?: TiptapDoc } = {}) =>
     request<{ id: string }>("/api/documents", { method: "POST", body: JSON.stringify(input) }),
   updateDocument: (id: string, input: { title?: string; content?: unknown; baseVersion: number }) =>
-    request<{ version: number; updatedAt: string; title: string }>(`/api/documents/${id}`, {
+    request<{ version: number; updatedAt: string; title: string }>(`/api/documents/${seg(id)}`, {
       method: "PATCH",
       body: JSON.stringify(input),
     }),
-  deleteDocument: (id: string) => request<void>(`/api/documents/${id}`, { method: "DELETE" }),
-  listCollaborators: (id: string) => request<{ collaborators: Collaborator[] }>(`/api/documents/${id}/shares`),
+  deleteDocument: (id: string) => request<void>(`/api/documents/${seg(id)}`, { method: "DELETE" }),
+  listCollaborators: (id: string) => request<{ collaborators: Collaborator[] }>(`/api/documents/${seg(id)}/shares`),
   share: (id: string, email: string, permission: Permission) =>
-    request<{ collaborators: Collaborator[] }>(`/api/documents/${id}/shares`, {
+    request<{ collaborators: Collaborator[] }>(`/api/documents/${seg(id)}/shares`, {
       method: "POST",
       body: JSON.stringify({ email, permission }),
     }),
   updateShare: (id: string, userId: string, permission: Permission) =>
-    request<{ collaborators: Collaborator[] }>(`/api/documents/${id}/shares/${userId}`, {
+    request<{ collaborators: Collaborator[] }>(`/api/documents/${seg(id)}/shares/${seg(userId)}`, {
       method: "PATCH",
       body: JSON.stringify({ permission }),
     }),
   revokeShare: (id: string, userId: string) =>
-    request<{ collaborators: Collaborator[] }>(`/api/documents/${id}/shares/${userId}`, { method: "DELETE" }),
+    request<{ collaborators: Collaborator[] }>(`/api/documents/${seg(id)}/shares/${seg(userId)}`, { method: "DELETE" }),
 };
