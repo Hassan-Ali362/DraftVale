@@ -11,6 +11,12 @@ const TONES = [
   "bg-[var(--color-tone-sky)] text-[var(--color-tone-sky-ink)]",
 ];
 
+const SIZES = {
+  sm: "size-6 text-[10px]",
+  md: "size-8 text-xs",
+  lg: "size-10 text-sm",
+} as const;
+
 function tone(seed: string) {
   let h = 0;
   for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0;
@@ -23,7 +29,7 @@ export function PersonAvatar({
   className,
 }: {
   person: { id: string; email: string; displayName: string | null };
-  size?: "sm" | "md" | "lg";
+  size?: keyof typeof SIZES;
   className?: string;
 }) {
   return (
@@ -32,7 +38,7 @@ export function PersonAvatar({
       aria-hidden="true"
       className={cn(
         "inline-flex shrink-0 select-none items-center justify-center rounded-full font-semibold tracking-[-0.01em]",
-        size === "sm" ? "size-6 text-[10px]" : size === "lg" ? "size-10 text-sm" : "size-8 text-xs",
+        SIZES[size],
         tone(person.id),
         className,
       )}
