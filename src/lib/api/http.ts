@@ -66,9 +66,9 @@ export function errorResponse(err: unknown): Response {
 
 const MAX_BODY_BYTES = 2_000_000;
 const encoder = new TextEncoder();
+const tooLarge = () => new HttpError(413, "Request is too large");
 
 export async function readJson<T>(request: Request, schema: z.ZodType<T>): Promise<T> {
-  const tooLarge = () => new HttpError(413, "Request is too large");
   // Fast path: reject declared oversize bodies before reading anything.
   if (Number(request.headers.get("content-length") ?? 0) > MAX_BODY_BYTES) throw tooLarge();
   // Requiring JSON forces a CORS preflight for cross-site callers (CSRF defence in depth).
