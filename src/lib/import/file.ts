@@ -2,7 +2,8 @@ import { MAX_TITLE_LENGTH } from "@/lib/documents/schema";
 import type { TiptapDoc } from "@/lib/documents/types";
 import { markdownToDoc, textToDoc } from "./convert";
 
-export const MAX_IMPORT_BYTES = 1024 * 1024; // 1 MB
+export const MAX_IMPORT_MB = 1;
+export const MAX_IMPORT_BYTES = MAX_IMPORT_MB * 1024 * 1024;
 export const SUPPORTED_EXTENSIONS = [".txt", ".md", ".markdown"] as const;
 export const ACCEPT_ATTRIBUTE = [...SUPPORTED_EXTENSIONS, "text/plain", "text/markdown"].join(",");
 
@@ -24,7 +25,7 @@ export function validateImportFile(file: Pick<File, "name" | "size">): string | 
     return `“${file.name}” isn't supported. Import a .txt or .md file.`;
   }
   if (file.size === 0) return `“${file.name}” is empty.`;
-  if (file.size > MAX_IMPORT_BYTES) return `“${file.name}” is larger than 1 MB.`;
+  if (file.size > MAX_IMPORT_BYTES) return `“${file.name}” is larger than ${MAX_IMPORT_MB} MB.`;
   return null;
 }
 
