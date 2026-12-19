@@ -22,6 +22,8 @@ export const forbidden = (message = "You don't have permission to do that") => n
 
 type Ctx = { supabase: SupabaseClient; user: User };
 
+const NO_STORE = { "Cache-Control": "no-store" };
+
 /**
  * Wraps a handler with: session verification (against Supabase Auth, not just
  * the cookie), uniform JSON errors, and no-store caching.
@@ -33,15 +35,13 @@ export function withAuth<A extends unknown[]>(handler: (ctx: Ctx, ...args: A) =>
       const user = await getUser(supabase);
       if (!user) throw new HttpError(401, "Please sign in to continue");
       const res = await handler({ supabase, user }, ...args);
-      res.headers.set("Cache-Control", "no-store");
+      res.headers.set("Cache-Control", NO_STORE["Cache-Control"]);
       return res;
     } catch (err) {
       return errorResponse(err);
     }
   };
 }
-
-const NO_STORE = { "Cache-Control": "no-store" };
 
 function jsonError(status: number, body: Record<string, unknown>): Response {
   return Response.json(body, { status, headers: NO_STORE });
