@@ -2,7 +2,6 @@
 
 import { useSyncExternalStore } from "react";
 import { fullDate, relativeTime } from "@/lib/format";
-import { cn } from "@/lib/utils";
 
 // One shared clock for every timestamp on the page, refreshed each minute.
 // The current time is only read in the browser: reading it while the server
@@ -41,7 +40,7 @@ const getServerSnapshot = () => null;
 export function RelativeTime({ iso, className }: { iso: string; className?: string }) {
   const current = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   return (
-    <time dateTime={iso} title={current === null ? undefined : fullDate(iso)} className={cn(className)}>
+    <time dateTime={iso} title={current === null ? undefined : fullDate(iso)} className={className}>
       {current === null ? " " : relativeTime(iso, current)}
     </time>
   );
