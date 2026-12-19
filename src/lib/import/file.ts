@@ -29,7 +29,7 @@ export function validateImportFile(file: Pick<File, "name" | "size">): string | 
 }
 
 export function titleFromFilename(name: string) {
-  const base = name.replace(/\.[^.]+$/, "").replace(/[_]+/g, " ").trim();
+  const base = name.replace(/\.[^.]+$/, "").replace(/_+/g, " ").trim();
   // Truncate by whole characters so an emoji is never split into a lone
   // surrogate, while staying within the schema's UTF-16 length limit.
   let title = "";
