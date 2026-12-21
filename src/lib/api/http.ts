@@ -5,6 +5,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { getUser } from "@/lib/documents/data";
 import { uuidSchema } from "@/lib/documents/schema";
+import { checkRateLimit, clientIp } from "@/lib/api/rate-limit";
 
 export class HttpError extends Error {
   constructor(
@@ -31,6 +32,14 @@ const NO_STORE = { "Cache-Control": "no-store" };
 export function withAuth<A extends unknown[]>(handler: (ctx: Ctx, ...args: A) => Promise<Response>) {
   return async (...args: A): Promise<Response> => {
     try {
+      // Throttle before any auth or database work so floods stay cheap.
+      const request = args[0] instanceof Request ? args[0] : null;
+      if (request) {
+        const limit = checkRateLimit(`${request.method}:${new URL(request.url).pathname.replace(/[0-9a-f-]{36}/gi, ":id")}:${clientIp(request)}`);
+        if (!limit.ok) {
+          throw new HttpError(429, "Too many requests. Please slow down.", { retryAfterSeconds: limit.retryAfter });
+        }
+      }
       const supabase = await createClient();
       const user = await getUser(supabase);
       if (!user) throw new HttpError(401, "Please sign in to continue");
@@ -50,7 +59,11 @@ function jsonError(status: number, body: Record<string, unknown>): Response {
 /** Every error response is uncacheable, whatever produced it. */
 export function errorResponse(err: unknown): Response {
   if (err instanceof HttpError) {
-    return jsonError(err.status, { error: err.message, ...err.extra });
+    const res = jsonError(err.status, { error: err.message, ...err.extra });
+    if (err.status === 429 && typeof err.extra?.retryAfterSeconds === "number") {
+      res.headers.set("Retry-After", String(err.extra.retryAfterSeconds));
+    }
+    return res;
   }
   if (err instanceof z.ZodError) {
     return jsonError(400, { error: err.issues[0]?.message ?? "Invalid request" });

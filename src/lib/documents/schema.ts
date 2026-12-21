@@ -60,13 +60,17 @@ export const titleSchema = z
   .min(1, "Title cannot be empty")
   .max(MAX_TITLE_LENGTH, `Title must be ${MAX_TITLE_LENGTH} characters or fewer`);
 
-export const createDocumentSchema = z.object({
+/**
+ * Request schemas are strict: unknown keys (owner_id, version, role, ...) are rejected
+ * with a 400 instead of being silently dropped, which blocks mass-assignment attempts.
+ */
+export const createDocumentSchema = z.strictObject({
   title: titleSchema.optional(),
   content: tiptapDocSchema.optional(),
 });
 
 export const updateDocumentSchema = z
-  .object({
+  .strictObject({
     title: titleSchema.optional(),
     content: tiptapDocSchema.optional(),
     /** Optimistic concurrency: the version the client's edits are based on. */
@@ -76,12 +80,12 @@ export const updateDocumentSchema = z
     message: "Nothing to update",
   });
 
-export const shareSchema = z.object({
+export const shareSchema = z.strictObject({
   email: z.string().trim().toLowerCase().pipe(z.email("Enter a valid email address")),
   permission: z.enum(["viewer", "editor"]),
 });
 
-export const updateShareSchema = z.object({
+export const updateShareSchema = z.strictObject({
   permission: z.enum(["viewer", "editor"]),
 });
 
